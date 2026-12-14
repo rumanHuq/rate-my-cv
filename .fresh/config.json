@@ -1,0 +1,38 @@
+{
+  "lsp": {
+    "typescript": [
+      {
+        "command": "/Users/ruman/Documents/codes/rate-my-cv/node_modules/.bin/tsc",
+        "enabled": true,
+        "name": "tsc",
+        "args": ["--lsp", "--stdio"],
+        "auto_start": true,
+        "root_markers": ["tsconfig.json", "package.json", ".git"],
+        "language_id_overrides": {
+          "tsx": "typescriptreact",
+          "jsx": "javascriptreact"
+        }
+      },
+      {
+        "command": "/Users/ruman/Documents/codes/rate-my-cv/node_modules/.bin/oxlint",
+        "enabled": true,
+        "name": "oxlint",
+        "args": ["--lsp"],
+        "auto_start": true,
+        "root_markers": [".oxlintrc.json", "oxlint.config.ts", "package.json", ".git"],
+        "only_features": ["diagnostics", "code_action"]
+      }
+    ]
+  },
+  ,
+  "languages": {
+    "typescript": {
+      "format_on_save": true,
+      "formatter": {
+        "command": "/Users/ruman/Documents/codes/rate-my-cv/node_modules/.bin/oxfmt",
+        "args": ["--stdin-filepath", "$FILE"],
+        "stdin": true,
+        "timeout_ms": 10000
+      }
+    }
+}
