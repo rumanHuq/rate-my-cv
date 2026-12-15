@@ -1,8 +1,8 @@
 # Rate My CV
+
 Rate My CV is a web app that shows candidates how well their CV will perform against Applicant Tracking Systems (ATS) for a specific job. Upload your CV, paste the job description, and get an ATS compatibility score with a detailed report: score breakdown, missing keywords, formatting issues, and section-by-section suggestions. Then open the built-in CV editor, which is pre-filled from the analysis, to apply the improvements and export a clean, professionally formatted CV.
 
 Sign-in is through OpenRouter, so analyses run on your own account and you stay in control of which model you use and what you spend.
-
 
 ## Getting Started
 

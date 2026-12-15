@@ -1,27 +1,29 @@
 # Contract: OpenRouter Token Exchange Response
 
 ## Purpose
+
 Defines the response from exchanging the authorization code + code verifier for the user's OpenRouter API key.
 
 ## Request Method
+
 `POST https://openrouter.ai/api/auth/token`
 
 ## Request Body
 
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `grant_type` | string | Yes | Must be "authorization_code" |
-| `code` | string | Yes | Authorization code received from the redirect callback |
-| `code_verifier` | string | Yes | PKCE code verifier, same value used in the initial authorization request |
+| Parameter       | Type   | Required | Description                                                              |
+| --------------- | ------ | -------- | ------------------------------------------------------------------------ |
+| `grant_type`    | string | Yes      | Must be "authorization_code"                                             |
+| `code`          | string | Yes      | Authorization code received from the redirect callback                   |
+| `code_verifier` | string | Yes      | PKCE code verifier, same value used in the initial authorization request |
 
 ## Response Parameters
 
-| Parameter | Type | Description |
-|---|---|---|
-| `api_key` | string | The OpenRouter API key for authenticating API requests |
-| `expires_in` | integer | Seconds until the API key expires (if applicable) |
-| `token_type` | string | Token type (typically "Bearer") |
-| `refresh_token` | string | (Optional) Refresh token for obtaining a new API key, if supported |
+| Parameter       | Type    | Description                                                        |
+| --------------- | ------- | ------------------------------------------------------------------ |
+| `api_key`       | string  | The OpenRouter API key for authenticating API requests             |
+| `expires_in`    | integer | Seconds until the API key expires (if applicable)                  |
+| `token_type`    | string  | Token type (typically "Bearer")                                    |
+| `refresh_token` | string  | (Optional) Refresh token for obtaining a new API key, if supported |
 
 ## Validation Rules
 
@@ -39,11 +41,11 @@ Defines the response from exchanging the authorization code + code verifier for 
 
 ## Error Response Codes
 
-| Status Code | Error Condition |
-|---|---|
-| 400 | Invalid authorization code, mismatched code verifier, or expired code |
-| 401 | Invalid client credentials |
-| 500 | Server-side error during token exchange |
+| Status Code | Error Condition                                                       |
+| ----------- | --------------------------------------------------------------------- |
+| 400         | Invalid authorization code, mismatched code verifier, or expired code |
+| 401         | Invalid client credentials                                            |
+| 500         | Server-side error during token exchange                               |
 
 ## Example Successful Response
 

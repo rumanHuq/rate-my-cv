@@ -1,6 +1,7 @@
 # Quickstart: OpenRouter PKCE Authentication Validation
 
 ## Purpose
+
 End-to-end validation scenarios to prove the OpenRouter PKCE authentication feature works. This guide provides runnable steps to verify the authentication flow.
 
 ## Prerequisites
@@ -35,6 +36,7 @@ npm run dev
 **Goal**: Verify unauthenticated visitors see the sign-in prompt.
 
 **Steps**:
+
 1. Start the dev server (`npm run dev`)
 2. Open http://localhost:3000 in a browser
 3. Verify the sign-in prompt is visible explaining OpenRouter authentication is required
@@ -51,6 +53,7 @@ npm run dev
 **Goal**: Verify clicking "Connect with OpenRouter" redirects to OpenRouter authorization page with PKCE parameters.
 
 **Steps**:
+
 1. On the landing page, click "Connect with OpenRouter"
 2. Verify the browser redirects to OpenRouter's authorization endpoint
 3. Verify the authorization URL includes PKCE parameters:
@@ -71,6 +74,7 @@ npm run dev
 **Goal**: Verify after approving access, user is redirected to the protected page.
 
 **Steps**:
+
 1. Complete the OpenRouter authorization approval (click "Authorize" or similar)
 2. Verify the browser redirects back to the app
 3. Verify the user is redirected to the protected page (e.g., `/app` or `/dashboard`), NOT the landing page
@@ -87,6 +91,7 @@ npm run dev
 **Goal**: Verify trying to access a protected URL directly redirects to landing page.
 
 **Steps**:
+
 1. While not authenticated, try to access a protected route directly (e.g., `/app`)
 2. Verify the user is redirected to the landing page
 3. Complete the OpenRouter authentication flow (Scenarios 2-3)
@@ -103,6 +108,7 @@ npm run dev
 **Goal**: Verify signing out clears the session and returns to landing page.
 
 **Steps**:
+
 1. Ensure user is authenticated (complete flow Scenarios 2-3)
 2. Click "Sign out" (or navigate to sign-out route)
 3. Verify the session is cleared (sign-in prompt appears on landing page)
@@ -119,6 +125,7 @@ npm run dev
 **Goal**: Verify when user denies access or closes the OpenRouter page.
 
 **Steps**:
+
 1. Initiate the PKCE flow (Scenario 2)
 2. On the OpenRouter authorization page, click "Deny" or close the tab/window
 3. Verify the app returns to the landing page with a friendly, non-technical message (e.g., "OpenRouter authentication was cancelled")
@@ -135,6 +142,7 @@ npm run dev
 **Goal**: Verify when callback arrives with a missing/invalid/expired code.
 
 **Steps**:
+
 1. Initiate the PKCE flow (Scenario 2)
 2. Manually construct a callback request with an invalid or expired code parameter
 3. Observe the error state on the landing page
@@ -151,6 +159,7 @@ npm run dev
 **Goal**: Verify per-session code verifier store handles concurrent initiations.
 
 **Steps**:
+
 1. Initiate the PKCE flow by clicking "Connect with OpenRouter" once
 2. Before the first flow completes, click "Connect with OpenRouter" again (double-click or multiple tabs)
 3. Verify only the first initiation succeeds; subsequent attempts are blocked or reset
@@ -163,12 +172,12 @@ npm run dev
 
 ## Commands Summary
 
-| Action | Command |
-|---|---|
-| Install dependencies | `npm install` |
-| Start development server | `npm run dev` |
-| Run tests | `npm test` (or `vitest run` per project conventions) |
-| Build for production | `npm run build` |
+| Action                   | Command                                              |
+| ------------------------ | ---------------------------------------------------- |
+| Install dependencies     | `npm install`                                        |
+| Start development server | `npm run dev`                                        |
+| Run tests                | `npm test` (or `vitest run` per project conventions) |
+| Build for production     | `npm run build`                                      |
 
 ## References
 

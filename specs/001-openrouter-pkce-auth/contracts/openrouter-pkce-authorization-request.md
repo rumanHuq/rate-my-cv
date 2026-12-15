@@ -1,21 +1,23 @@
 # Contract: OpenRouter PKCE Authorization Request
 
 ## Purpose
+
 Defines the PKCE authorization request sent to OpenRouter's OAuth authorization endpoint when the user clicks "Connect with OpenRouter".
 
 ## Request URL
+
 `GET https://openrouter.ai/api/auth/authorize`
 
 ## Query Parameters
 
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `response_type` | string | Yes | Must be "code" for authorization code flow |
-| `client_id` | string | Yes | OpenRouter application client ID (configured in developer dashboard) |
-| `redirect_uri` | string | Yes | Must exactly match one of the redirect URIs configured in the OpenRouter dashboard. Absolute path format (e.g., `/api/auth/callback`). |
-| `code_challenge` | string | Yes | S256 hash of the code verifier, base64url-encoded (43 characters) |
-| `code_challenge_method` | string | Yes | Must be "S256" |
-| `state` | string | Yes | Opaque CSRF protection token; generated per flow, validated on callback |
+| Parameter               | Type   | Required | Description                                                                                                                            |
+| ----------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `response_type`         | string | Yes      | Must be "code" for authorization code flow                                                                                             |
+| `client_id`             | string | Yes      | OpenRouter application client ID (configured in developer dashboard)                                                                   |
+| `redirect_uri`          | string | Yes      | Must exactly match one of the redirect URIs configured in the OpenRouter dashboard. Absolute path format (e.g., `/api/auth/callback`). |
+| `code_challenge`        | string | Yes      | S256 hash of the code verifier, base64url-encoded (43 characters)                                                                      |
+| `code_challenge_method` | string | Yes      | Must be "S256"                                                                                                                         |
+| `state`                 | string | Yes      | Opaque CSRF protection token; generated per flow, validated on callback                                                                |
 
 ## Validation Rules
 

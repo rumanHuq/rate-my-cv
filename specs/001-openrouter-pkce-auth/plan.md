@@ -32,7 +32,8 @@
 
 **Performance Goals**: Under 10 seconds from landing page to protected page (per SC-001 clarified during spec refinement)
 
-**Constraints**: 
+**Constraints**:
+
 - TypeScript strict mode enforced (constitution Principle I)
 - Mantine UI components only (constitution Principle XI - no ad-hoc inline styles)
 - OpenRouter PKCE flow must comply with WCAG 2.1 AA (clarified during spec refinement)
@@ -43,9 +44,10 @@
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 ✅ PASSED - All 11 constitution principles satisfied with no violations:
+
 - **I. TypeScript strict mode**: Implementation uses TypeScript 7.0.2; no `any` without justification
 - **II. Structured AI Output**: Zod schemas validate PKCE parameters, token exchange responses, session data
 - **III. Secrets and Credentials**: API key never exposed to client; code verifier discarded after token exchange; session in http-only cookie
@@ -73,6 +75,7 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
+
 <!--
   ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
   for this feature. Delete unused options and expand the chosen structure with
@@ -123,7 +126,7 @@ directories captured above]
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violation                  | Why Needed         | Simpler Alternative Rejected Because |
+| -------------------------- | ------------------ | ------------------------------------ |
+| [e.g., 4th project]        | [current need]     | [why 3 projects insufficient]        |
+| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient]  |

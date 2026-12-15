@@ -8,22 +8,28 @@
 ## Changes Made
 
 ### 1. Added Principle XI. UI Consistency
+
 - **UI MUST** be built from Mantine components wherever an equivalent exists. Custom components are created only when Mantine has no suitable one, and the reason is noted in the plan.
 - **Styling MUST** use Mantine's own theming and styling mechanism. Ad-hoc inline styles and a second styling system MUST NOT be introduced without a recorded justification.
 - **Accessibility provided by Mantine MUST NOT** be bypassed or overridden.
 
 ### 2. Modified Principle VII. Structure and Naming Conventions
+
 - Updated `src/components/` description to clarify it holds project-specific components, including thin wrappers around Mantine components, and does not re-implement what the library provides.
 - Added explicit note: "**This principle clarifies that `src/components/` holds project-specific components, including thin wrappers around Mantine components, and does not re-implement what the library provides.**"
 
 ### 3. Version Bump
+
 - `1.1.0` → `1.2.0` (MINOR: new principle added)
 
 ### 4. README Update
+
 - Changed **Styling: TBD** → **Styling: Mantine (component library and styling system)**
 
 ### 5. Sync Impact Report
+
 Prepended as HTML comment at top of `.specify/memory/constitution.md`:
+
 - Version change: `1.1.0 → 1.2.0` (MINOR: 1 new principle added: XI. UI Consistency)
 - Added sections: XI. UI Consistency
 - Modified principles: VII. Structure and Naming Conventions updated to reference Mantine
@@ -32,10 +38,10 @@ Prepended as HTML comment at top of `.specify/memory/constitution.md`:
 
 ## Files Updated
 
-| File | Change |
-|------|--------|
+| File                              | Change                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------- |
 | `.specify/memory/constitution.md` | Full rewrite with Principle XI added, Principle VII updated, version bumped |
-| `README.md` | Styling reference updated from `TBD` to `Mantine` |
+| `README.md`                       | Styling reference updated from `TBD` to `Mantine`                           |
 
 ## Validation Checks Passed
 

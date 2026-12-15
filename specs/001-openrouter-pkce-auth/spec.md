@@ -8,7 +8,7 @@
 
 **Input**: Implement OpenRouter PKCE (Proof Key for Code Exchange) OAuth-style authentication flow to establish user authentication barrier for protected areas of the app.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 <!--
   IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
@@ -123,7 +123,7 @@
 - **Stored key later becomes invalid/revoked**: The user is treated as unauthenticated and prompted to reconnect with OpenRouter.
 - **Page refresh on a protected page**: The user's session is preserved; the refresh does not log the user out.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -136,14 +136,14 @@
 - **FR-007**: The obtained API key MUST NOT be exposed in URLs, browser history, or client-visible error messages.
 - **FR-008**: Sign out MUST fully remove the stored credential/session from the server/client.
 
-## Key Entities *(include if feature involves data)*
+## Key Entities _(include if feature involves data)_
 
 - **User Session**: A transient server-side session representing the authenticated user, established after a successful OpenRouter PKCE exchange. Contains minimal identity data required to verify authentication state.
 - **Code Verifier**: A cryptographically random string generated for each PKCE flow, used to exchange the authorization code for tokens. Generated fresh per flow and discarded immediately after use.
 - **Code Challenge**: The S256-derived hash of the code verifier, sent to OpenRouter's authorization page and validated during the token exchange.
 - **Authentication State**: Boolean flag stored server-side (or in a secure, http-only cookie) indicating whether a user has completed the OpenRouter PKCE flow and has a valid API key.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
