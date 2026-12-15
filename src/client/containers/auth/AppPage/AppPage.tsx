@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Container, Group, Stack, Text, Title } from "@mantine/core";
-import { SignOutButton } from "#/components/SignOutButton/SignOutButton.tsx";
-import { signOutFn } from "#/serverFunctions/authFunctions.ts";
+import { signOutRequest } from "#client/api/authApi.ts";
+import { SignOutButton } from "#client/components/auth/SignOutButton/SignOutButton.tsx";
 
 interface AppPageProps {
   userId: string | null;
@@ -12,13 +11,12 @@ interface AppPageProps {
 /** Protected page (FR-006): reachable only with a valid session. */
 export function AppPage({ userId }: AppPageProps) {
   const navigate = useNavigate();
-  const signOut = useServerFn(signOutFn);
   const [pending, setPending] = useState(false);
 
   const handleSignOut = async () => {
     setPending(true);
     try {
-      await signOut();
+      await signOutRequest();
       await navigate({ to: "/" });
     } finally {
       setPending(false);

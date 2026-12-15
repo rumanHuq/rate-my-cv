@@ -1,11 +1,11 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { AppPage } from "#/containers/AppPage/AppPage.tsx";
-import { getAuthStateFn } from "#/serverFunctions/authFunctions.ts";
+import { fetchAuthState } from "#client/api/authApi.ts";
+import { AppPage } from "#client/containers/auth/AppPage/AppPage.tsx";
 
 /** Thin route: guard + delegation to the AppPage container (FR-006). */
 export const Route = createFileRoute("/app")({
   beforeLoad: async () => {
-    const state = await getAuthStateFn();
+    const state = await fetchAuthState();
     if (!state.isAuthenticated) {
       throw redirect({ to: "/", search: { returnTo: "/app" } });
     }

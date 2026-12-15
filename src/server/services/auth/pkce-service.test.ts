@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { handleCallback, startPkceFlow } from "#/services/pkceService.ts";
+import { handleCallback, startPkceFlow } from "./pkce-service.ts";
 import {
   SESSION_COOKIE,
   clearSessionsForTests,
   getAuthState,
   getSession,
-} from "#/services/authSessionService.ts";
+} from "./auth-session-service.ts";
 
 const deps = {
   createChallenge: async () => ({

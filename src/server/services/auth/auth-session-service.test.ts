@@ -5,9 +5,8 @@ import {
   deleteSession,
   getAuthState,
   getProtectedRedirect,
-  sanitizeReturnTo,
   serializeCookie,
-} from "#/services/authSessionService.ts";
+} from "./auth-session-service.ts";
 
 beforeEach(() => {
   clearSessionsForTests();
@@ -35,17 +34,6 @@ describe("session lifecycle (FR-001, FR-008)", () => {
   it("unknown or missing session id is unauthenticated", () => {
     expect(getAuthState(undefined).isAuthenticated).toBe(false);
     expect(getAuthState("nope").isAuthenticated).toBe(false);
-  });
-});
-
-describe("sanitizeReturnTo", () => {
-  it("allows internal paths and rejects external targets", () => {
-    expect(sanitizeReturnTo("/app")).toBe("/app");
-    expect(sanitizeReturnTo("/dashboard?tab=2")).toBe("/dashboard?tab=2");
-    expect(sanitizeReturnTo("//evil.example")).toBe("/app");
-    expect(sanitizeReturnTo("https://evil.example/phish")).toBe("/app");
-    expect(sanitizeReturnTo(null)).toBe("/app");
-    expect(sanitizeReturnTo(undefined)).toBe("/app");
   });
 });
 

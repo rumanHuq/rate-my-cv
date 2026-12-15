@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Landing } from "#/containers/Landing/Landing.tsx";
-import { landingSearchSchema } from "#/schemas/authSchemas.ts";
-import { getAuthStateFn } from "#/serverFunctions/authFunctions.ts";
+import { fetchAuthState } from "#client/api/authApi.ts";
+import { Landing } from "#client/containers/auth/Landing/Landing.tsx";
+import { landingSearchSchema } from "#shared/contracts/auth/index.ts";
 
 /** Thin route: auth check + delegation to the Landing container. */
 export const Route = createFileRoute("/")({
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
     return parsed.success ? parsed.data : {};
   },
   beforeLoad: async () => {
-    const state = await getAuthStateFn();
+    const state = await fetchAuthState();
     if (state.isAuthenticated) {
       throw redirect({ to: "/app" });
     }

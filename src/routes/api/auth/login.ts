@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { startPkceFlow } from "#/services/pkceService.ts";
+import { handleAuthLogin } from "#server/transports/web/auth-login.ts";
 
-/** Thin route: delegates to pkceService (Principle VII). */
+/** Thin route: delegates to the web transport (Principle VII). */
 export const Route = createFileRoute("/api/auth/login")({
   server: {
     handlers: {
-      GET: async ({ request }) => startPkceFlow(request),
+      GET: async ({ request }) => handleAuthLogin(request),
     },
   },
 });

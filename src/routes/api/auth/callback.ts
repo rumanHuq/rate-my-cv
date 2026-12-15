@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { handleCallback } from "#/services/pkceService.ts";
+import { handleAuthCallback } from "#server/transports/web/auth-callback.ts";
 
-/** Thin route: delegates to pkceService (Principle VII). */
+/** Thin route: delegates to the web transport (Principle VII). */
 export const Route = createFileRoute("/api/auth/callback")({
   server: {
     handlers: {
-      GET: async ({ request }) => handleCallback(request),
+      GET: async ({ request }) => handleAuthCallback(request),
     },
   },
 });

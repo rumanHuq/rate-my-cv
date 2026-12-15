@@ -1,14 +1,27 @@
-<!-- Sync Impact Report: Version change: 1.2.0 → 1.3.0 (MINOR: 1 new principle added: XII. Tooling & Runtime)
-- Modified principles: None (new principle added)
-- Added sections: XII. Tooling & Runtime
+<!-- Sync Impact Report: Version change: 2.1.0 → 2.1.1 (PATCH: VII naming clarified)
+- Modified principles: VII. Project Structure & Code Organization, Article VII
+  (Naming and Files) — client code camelCase except Components/Containers
+  filenames (PascalCase.tsx, dir = file); server API modules kebab-case.ts;
+  shared stays kebab-case.ts. Corrects 2.1.0 containers row (was camelCase).
+- Added sections: None
 - Removed sections: None
+- Prior changes (retained): 2.1.0 zone naming split; 2.0.0 VII redefined as
+  zone architecture (Articles I–VIII); server-state decision resolved
+  (Query/loaders own server data; client/store holds client-originated state)
 - Templates requiring updates:
-  ✅ .specify/templates/plan-template.md - Constitution Check section aligned (verified no references)
-  ✅ .specify/templates/spec-template.md - Scope/requirements aligned (no principle conflicts)
-  ✅ .specify/templates/tasks-template.md - Task categorization updated (no principle conflicts)
-  ✅ .specify/templates/constitution-template.md - Template itself updated; future congnatiosns should use this updated template
-  ⚠ README.md - Provider references updated from Anthropic/Claude to OpenRouter (API key env var, LLM provider) - no tooling principle conflicts
-- Follow-up TODOs: None (all placeholders resolved)
+  ✅ .specify/templates/plan-template.md - checked, generic Constitution Check, aligned
+  ✅ .specify/templates/spec-template.md - checked, no conflicting constraints
+  ✅ .specify/templates/tasks-template.md - checked, generic phases, aligned
+  ✅ .specify/templates/constitution-template.md - generic template, no change needed
+  ✅ README.md - no naming references; verified
+- Follow-up TODOs (code migration chore per Article VIII.1, not this change):
+  ⚠ Move src/{components,containers,services,schemas,serverFunctions} into
+    src/client|server|shared zones; rename per Article VII zone conventions
+    (client camelCase / Components+Containers PascalCase; server + shared kebab-case)
+  ⚠ Add #client/#server/#shared aliases (package.json imports + tsconfig paths)
+  ⚠ Encode Article I in dependency-cruiser (or equivalent) + CI; oxlint has no
+    boundaries plugin
+  ⚠ Create AGENTS.md/CLAUDE.md agent context file when Article VIII next amended
 
 -- >
 
@@ -35,8 +48,257 @@ Prompts and scoring rubrics are versioned in dedicated modules; every AI result 
 ### VI. Code Quality Enforced by Tooling
 A linter and formatter are mandatory, configured in the repo, and run in CI and as a pre-commit hook. Lint and type errors must be zero—warnings must not accumulate. Disabling a rule requires an inline comment explaining why; blanket file-level disables are forbidden. Naming and structure rules from Principle VII must be enforced by lint rules wherever tooling allows.
 
-### VII. Structure and Naming Conventions
-UI splits into `src/components/` (reusable, presentational, including thin wrappers around Mantine components and project-specific components) and `src/containers/` (page-level, data-aware). Every component or container lives in a directory named identically to its entry file (e.g., `src/containers/Home/Home.tsx`, `src/components/DatePicker/DatePicker.tsx`). `index.ts`/`.tsx` files and barrel re-exports are forbidden—imports must use the real file path. React `.tsx` files and their directories use PascalCase; all other files (utilities, hooks, schemas, server functions, services, config) use camelCase. Files belonging to one component (tests, styles, local types) live in its directory and share its name (e.g., `DatePicker.test.tsx`). TanStack Start route files, including API routes, follow the router's own naming rules and are exempt from camelCase, but they must stay thin—wiring up the route and delegating to containers or server functions. **Business logic MUST NOT live in route files.** Generated files and tool config files are exempt from naming rules and MUST NOT be edited by hand. **This principle clarifies that `src/components/` holds project-specific components, including thin wrappers around Mantine components, and does not re-implement what the library provides.**
+### VII. Project Structure & Code Organization
+
+The codebase MUST follow the zone architecture below. Keywords MUST / MUST NOT /
+SHOULD are used in the RFC 2119 sense. Generated files (e.g., route tree,
+Paraglide output) and tool config files are exempt from naming rules and MUST
+NOT be edited by hand.
+
+#### Article I — The Dependency Rule
+
+The codebase is divided into three zones under `src/`. Imports flow one way:
+
+```text
+client ──────►  shared  ◄────── server
+```
+
+1. `shared/` MUST NOT import from `client/` or `server/`.
+2. `client/` MUST NOT import runtime code from `server/`. Type-only imports
+   are also forbidden; use `shared/contracts` instead.
+3. `server/` MUST NOT import from `client/`.
+4. `shared/` MUST be platform-agnostic: no DOM, no Node APIs, no React, no
+   Mantine, no environment access. It is plain TypeScript that could run in a
+   browser, a server, or React Native.
+
+**Rationale:** A second platform (React Native) is plausible. If boundaries are
+enforced from day one, extracting `shared/` and `server/` into packages later
+is a file move, not a rewrite. Convention-only boundaries erode within weeks.
+
+**Enforcement:** These rules MUST be encoded in lint (`dependency-cruiser`,
+`eslint-plugin-boundaries`, or `no-restricted-imports`) and run in CI. A rule
+that exists only in this document is a suggestion.
+
+#### Article II — Directory Layout
+
+```text
+src/
+├── routes/                  # TanStack Start file routes (framework-mandated)
+├── router.tsx               # Router/bootstrap (framework-mandated)
+│
+├── client/                  # Everything that renders or runs in the browser
+│   ├── components/          # Pure presentational components (Article III)
+│   │   ├── ui/              # Generic building blocks wrapping Mantine
+│   │   ├── layout/          # Shells, page frames, navigation chrome
+│   │   └── <feature>/       # Feature-specific presentational components
+│   ├── containers/          # State-aware components (Article III)
+│   │   └── <feature>/
+│   ├── store/               # Client state: slices, selectors, store config
+│   ├── api/                 # Client-side callers of the server (Article V)
+│   ├── hooks/               # Reusable React hooks
+│   ├── theme/               # Mantine theme extension (Article IV)
+│   ├── lib/                 # Client-side singletons (query client, analytics)
+│   └── utils/               # Client-only pure helpers
+│
+├── server/                  # Everything that runs only on the server
+│   ├── transports/          # Thin adapters: HTTP/server-fn entry points
+│   │   ├── web/             # Endpoints serving the web client
+│   │   └── mobile/          # (Reserved. Do not create until mobile exists.)
+│   ├── services/            # Business logic, transport-agnostic (Article V)
+│   │   └── <feature>/
+│   ├── repositories/        # Data access, only if a database is involved
+│   ├── middleware/          # Auth, rate limiting, request context, logging
+│   ├── config/              # Validated environment/config
+│   ├── lib/                 # Server-side singletons (OpenRouter, DB, Redis)
+│   └── utils/               # Server-only pure helpers
+│
+└── shared/                  # Platform-agnostic, importable by both sides
+    ├── contracts/           # Request/response schemas + DTO types (Zod)
+    │   └── <feature>/
+    ├── tokens/              # Design tokens as plain data (Article IV)
+    ├── types/               # Domain types
+    ├── constants/
+    └── utils/               # Pure, dependency-free helpers
+
+tests/                       # Cross-cutting/e2e tests only; units colocated
+```
+
+Rules:
+
+1. There MUST NOT be a top-level `src/lib` or `src/utils`. Each zone owns its
+   own, because the zone determines what code may depend on.
+2. Folders are created when the first real file needs them, not in advance.
+   Reserved folders (e.g., `transports/mobile/`) MUST NOT be created empty.
+3. A feature name MUST be identical across `components/<feature>`,
+   `containers/<feature>`, `services/<feature>`, and `contracts/<feature>` so
+   a feature can be located and deleted in one pass.
+4. Path aliases (`#client/*`, `#server/*`, `#shared/*`) MUST be used for
+   cross-zone and cross-folder imports. Relative imports are for siblings and
+   children only; `../../..` chains are forbidden.
+5. Barrel files (`index.ts` re-exports) SHOULD NOT be used; they cause circular
+   imports and defeat tree-shaking. Exception: `shared/contracts/<feature>/index.ts`
+   as a deliberate public surface.
+
+#### Article III — Components and Containers
+
+Components (`client/components/`):
+
+- MUST be pure with respect to application state: output is determined by props.
+- MUST NOT import from `client/store`, `client/api`, `client/containers`, or
+  the router. MUST NOT fetch data, dispatch actions, or read global state.
+- MAY hold ephemeral UI-only state (open/closed, hover, input focus).
+- MUST use the design system (Mantine, via theme) for all styling. Hard-coded
+  colors, font sizes, and spacing are forbidden; use theme tokens.
+- Communicate upward only through callback props (`onSubmit`, `onSelect`).
+- MUST be testable by rendering with props alone.
+
+Containers (`client/containers/`):
+
+- Are the only place connecting components to state: selectors, dispatch,
+  data-fetching hooks, router params.
+- SHOULD contain minimal markup; select, transform, pass props down.
+- MUST NOT contain business rules; those belong in `server/services` or, if
+  purely client-side, in selectors.
+- Each container SHOULD render one primary component.
+
+Routes (`src/routes/`): thin — declare path, loader/guards, render a
+container. No JSX layout logic, no business logic in route files.
+
+Anti-sprawl:
+
+- `components/ui/` holds only feature-agnostic building blocks. A component
+  mentioning a domain concept belongs in `components/<feature>/`.
+- A component used by exactly one container SHOULD live beside its feature,
+  not in `ui/`. Promote to `ui/` on the second distinct consumer.
+- One component per file; file name matches the exported component.
+
+**Server state vs client state (resolved):** server-derived data is owned by
+the data-fetching layer (TanStack Query/loaders); `client/store` holds only
+client-originated state (UI preferences, drafts, wizard progress). Server data
+MUST NOT be duplicated into `client/store`.
+
+#### Article IV — Theme and Design Tokens
+
+1. Raw design values (palette, fonts, spacing, radii) live in `shared/tokens/`
+   as plain TypeScript data with no library imports.
+2. `client/theme/` consumes tokens to build the Mantine theme (`createTheme`).
+   Component overrides live in `client/theme/components/`.
+3. Components MUST NOT reference token files directly; they use Mantine theme
+   access (`theme.colors`, style props, CSS variables).
+4. Font loading is a client concern (`client/theme/fonts`); font names are tokens.
+5. Color palettes MUST define a full shade scale (Mantine's 10 shades) and be
+   checked for contrast in both light and dark color schemes.
+
+**Rationale:** Mantine does not run on React Native. Plain-data tokens let a
+future mobile app reuse brand values without inheriting a web-only library.
+
+#### Article V — Server Architecture (Backend-for-Frontend)
+
+```text
+transport (web | mobile)  →  service  →  repository / lib
+   thin adapter               business      data & external clients
+```
+
+Transports (`server/transports/<platform>/`):
+
+- Parse/validate input using schemas from `shared/contracts`.
+- Authenticate/authorize through `server/middleware`.
+- Call exactly one service method, then shape the platform response contract.
+- MUST NOT contain business logic, call `lib/` clients directly, or query data.
+- Platform differences (auth scheme, payload shape, pagination) live here only.
+
+Services (`server/services/<feature>/`):
+
+- Contain all business logic. MUST be transport-agnostic: no `Request`,
+  `Response`, cookies, or headers in service signatures; pass plain typed
+  arguments including an explicit auth context object.
+- Obtain external clients only through `server/lib/`.
+- MUST be unit-testable without HTTP.
+
+Server functions vs HTTP endpoints:
+
+- TanStack Start server functions are RPC bound to the web client. They are
+  NOT a public API and MUST NOT be treated as one. Web-only use is permitted,
+  as thin adapters calling a service.
+- Anything a non-web client will consume MUST be a versioned HTTP endpoint
+  (e.g., `/api/mobile/v1/...`) with a contract in `shared/contracts`.
+
+Contracts (`shared/contracts/<feature>/`):
+
+- Every client/server request and response has a schema; types are inferred
+  from schemas, never hand-duplicated.
+- Per-platform shapes where they differ (`web.ts`, `mobile.ts`); shared domain
+  types go in `shared/types`. Breaking a published mobile contract requires a
+  new version path.
+
+Client API layer (`client/api/`): the only place the client talks to the
+server. Components/containers never call `fetch` directly; typed via
+`shared/contracts`.
+
+Platform timing: `transports/mobile/` is created when the first mobile
+requirement exists. Until then, building it is speculative and forbidden.
+
+**Rationale:** BFF layers rot when each platform endpoint grows its own copy
+of business logic. "Transports are thin, services are shared" is the single
+most important protection against that.
+
+#### Article VI — `lib/` and `utils/`
+
+`lib/` (per zone): construction/configuration of external things (OpenRouter
+client, Redis, DB, query client). Feature code imports the ready instance; it
+MUST NOT instantiate these itself. One primary instance/factory per file;
+config read from `server/config`, never `process.env` inline. Singletons MUST
+be safe under hot reload/serverless re-initialization (module-level cache).
+Rationale: one place to configure, one place to mock.
+
+`utils/` (per zone): small, pure, stateless helpers. No I/O, no module-level
+state, no clients. Name by behavior (`is-secure-request.ts` server,
+`isSecureRequest.ts` client) or group by domain (`url.ts`, `date.ts`); never
+`helpers.ts`, `misc.ts`, or `common.ts`.
+A single-call-site helper SHOULD stay inline until a second use or it is
+non-obvious. Utils MUST have unit tests.
+
+#### Article VII — Naming and Files
+
+File naming follows the zone. Components/Containers filenames are the sole
+exception on the client.
+
+| Kind | Convention |
+|---|---|
+| Client components (`client/components/**`) | `PascalCase.tsx`, matching export name; directory identical to file (e.g., `ConnectWithOpenRouter/ConnectWithOpenRouter.tsx`) |
+| Client containers (`client/containers/**`) | `PascalCase.tsx`, matching export name; directory identical to file (e.g., `Landing/Landing.tsx`) |
+| Client non-component modules (hooks, store, api, lib, utils, theme) | `camelCase.ts` (hooks: `useThing.ts`) |
+| Server modules (transports, services, repositories, middleware, config, lib, utils) | `kebab-case.ts` |
+| Shared modules | `kebab-case.ts` |
+| Schemas | `<zone-base-name>.schema.ts` (client: `authState.schema.ts`; server/shared: `auth-state.schema.ts`); inferred types exported as `Thing` |
+| Tests | Colocated: `<source-base>.test.ts(x)` beside the source, base follows source naming |
+| Env/config | Validated once in `server/config`; typed; fail fast at boot |
+
+**Secrets:** server env vars MUST NOT be reachable from `client/` or `shared/`.
+Only explicitly public variables may be read by the client, and only through a
+single `client/lib/env` module.
+
+TanStack Start route files follow the router's own naming rules and are exempt
+from the conventions above, but MUST stay thin per Article III.
+
+#### Article VIII — Change Management
+
+1. Structural refactors with no behavior change are chores, not features: no
+   spec/plan/tasks required; green tests and a `refactor:` commit, with file
+   moves separated from logic edits.
+2. Amending this article requires updating the agent context file
+   (`CLAUDE.md`/`AGENTS.md`) in the same change.
+3. New top-level folders under `src/` or new zones require a constitution
+   amendment.
+4. Any exception to Article I requires an inline comment explaining why and a
+   linked issue to remove it. There is no silent exception.
+
+Open decisions (adopted defaults): (1) data-fetcher owns server data, store
+owns client state; (2) single package now, split `shared/`/`server/` only
+when mobile starts; (3) type-sliced `client/`, reconsider if `components/`
+exceeds ~30 top-level folders; (4) repositories layer only if a database
+exists, otherwise services call `lib/` directly; (5) per-platform auth
+(cookie session web, bearer mobile) decided before first mobile endpoint.
 
 ### VIII. Testing
 Critical logic and server functions are tested with the LLM and auth mocked; no feature ships without tests for its acceptance criteria. Every new feature must have test coverage that verifies the acceptance criteria, and tests must pass before a feature is considered complete.
@@ -57,4 +319,4 @@ Node.js 26 is the required runtime. No other Node version may be referenced in a
 
 Amendments require a documented rationale and a semantic version bump. The constitution is the source of truth for all principles listed above. Every plan must pass a constitution check before implementation. Complexity and scope changes must be justified against the principles.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 2.1.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

@@ -6,6 +6,9 @@
     "module": "ESNext",
     "paths": {
       "#/*": ["./src/*"],
+      "#client/*": ["./src/client/*"],
+      "#server/*": ["./src/server/*"],
+      "#shared/*": ["./src/shared/*"],
       "@/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],

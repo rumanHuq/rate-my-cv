@@ -1,6 +1,6 @@
 import { Alert, Container, Stack, Text, Title } from "@mantine/core";
-import { ConnectWithOpenRouter } from "#/components/ConnectWithOpenRouter/ConnectWithOpenRouter.tsx";
-import type { AuthError } from "#/schemas/authSchemas.ts";
+import { ConnectWithOpenRouter } from "#client/components/auth/ConnectWithOpenRouter/ConnectWithOpenRouter.tsx";
+import type { AuthError } from "#shared/contracts/auth/index.ts";
 
 const ERROR_MESSAGES: Record<AuthError, string> = {
   denied: "OpenRouter authentication was cancelled. You can try again when you're ready.",

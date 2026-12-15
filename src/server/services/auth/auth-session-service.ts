@@ -1,5 +1,6 @@
-import { authStateSchema, userSessionSchema } from "#/schemas/authSchemas.ts";
-import type { AuthState, UserSession } from "#/schemas/authSchemas.ts";
+import { authStateSchema, userSessionSchema } from "#shared/contracts/auth/index.ts";
+import type { AuthState, UserSession } from "#shared/contracts/auth/index.ts";
+import { sanitizeReturnTo } from "#server/utils/sanitize-return-to.ts";
 
 /**
  * Server-side session store (Principle III: credentials stay server-side).
@@ -14,7 +15,6 @@ export const RETURN_TO_COOKIE = "rmc_return_to";
 
 export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export const PKCE_MAX_AGE_SECONDS = 600;
-export const DEFAULT_RETURN_TO = "/app";
 
 interface ServerSessionRecord extends UserSession {
   /** Raw OpenRouter API key. Server-only: never serialized to clients or logs. */
@@ -22,10 +22,6 @@ interface ServerSessionRecord extends UserSession {
 }
 
 const sessions = new Map<string, ServerSessionRecord>();
-
-export function isSecureRequest(request: Request): boolean {
-  return request.url.startsWith("https://") || process.env.NODE_ENV === "production";
-}
 
 export function serializeCookie(
   name: string,
@@ -65,17 +61,6 @@ export function parseCookies(request: Request): Map<string, string> {
     }
   }
   return cookies;
-}
-
-/** Only internal absolute paths are valid post-sign-in targets. */
-export function sanitizeReturnTo(value: string | null | undefined): string {
-  if (!value) return DEFAULT_RETURN_TO;
-  if (value.length > 512) return DEFAULT_RETURN_TO;
-  if (!value.startsWith("/") || value.startsWith("//")) {
-    return DEFAULT_RETURN_TO;
-  }
-  if (value.includes("\\")) return DEFAULT_RETURN_TO;
-  return value;
 }
 
 export async function hashApiKey(apiKey: string): Promise<string> {

@@ -1,6 +1,9 @@
-import { OpenRouter } from "@openrouter/sdk";
-import { callbackQuerySchema, exchangeResponseSchema } from "#/schemas/authSchemas.ts";
-import type { AuthError, ExchangeResponse } from "#/schemas/authSchemas.ts";
+import { callbackQuerySchema, exchangeResponseSchema } from "#shared/contracts/auth/index.ts";
+import type { AuthError, ExchangeResponse } from "#shared/contracts/auth/index.ts";
+import { getServerConfig } from "#server/config/server-config.ts";
+import { getOpenRouterClient } from "#server/lib/openrouter-client.ts";
+import { isSecureRequest } from "#server/utils/is-secure-request.ts";
+import { sanitizeReturnTo } from "#server/utils/sanitize-return-to.ts";
 import {
   PKCE_MAX_AGE_SECONDS,
   PKCE_STATE_COOKIE,
@@ -10,11 +13,9 @@ import {
   SESSION_MAX_AGE_SECONDS,
   clearCookie,
   createSession,
-  isSecureRequest,
   parseCookies,
-  sanitizeReturnTo,
   serializeCookie,
-} from "#/services/authSessionService.ts";
+} from "./auth-session-service.ts";
 
 /**
  * OpenRouter PKCE flow (FR-002..FR-005) via the official SDK:
@@ -29,7 +30,6 @@ import {
  * (double-click / multi-tab edge case).
  */
 
-const APP_TITLE = "Rate My CV";
 const CALLBACK_PATH = "/api/auth/callback";
 
 export type ExchangeCodeFn = (
@@ -52,7 +52,7 @@ async function defaultExchangeCode(
   codeVerifier: string,
   origin: string,
 ): Promise<ExchangeResponse> {
-  const client = new OpenRouter({ httpReferer: origin, appTitle: APP_TITLE });
+  const client = getOpenRouterClient(origin);
   const result = await client.oAuth.exchangeAuthCodeForAPIKey({
     requestBody: { code, codeVerifier, codeChallengeMethod: "S256" },
   });
@@ -81,10 +81,10 @@ function authErrorRedirect(error: AuthError, secure: boolean): Response {
 export async function startPkceFlow(request: Request, deps: PkceDeps = {}): Promise<Response> {
   const url = new URL(request.url);
   const origin = url.origin;
-  const secure = isSecureRequest(request);
+  const secure = isSecureRequest(request, getServerConfig().isProduction);
   const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo"));
 
-  const client = new OpenRouter({ httpReferer: origin, appTitle: APP_TITLE });
+  const client = getOpenRouterClient(origin);
   const createChallenge = deps.createChallenge ?? (() => client.oAuth.createSHA256CodeChallenge());
   const createAuthorizationUrl =
     deps.createAuthorizationUrl ??
@@ -116,7 +116,7 @@ export async function startPkceFlow(request: Request, deps: PkceDeps = {}): Prom
 /** GET /api/auth/callback — exchange the code and establish a session (FR-003..FR-005). */
 export async function handleCallback(request: Request, deps: PkceDeps = {}): Promise<Response> {
   const url = new URL(request.url);
-  const secure = isSecureRequest(request);
+  const secure = isSecureRequest(request, getServerConfig().isProduction);
   const exchangeCode = deps.exchangeCode ?? defaultExchangeCode;
 
   const parsed = callbackQuerySchema.safeParse(Object.fromEntries(url.searchParams.entries()));

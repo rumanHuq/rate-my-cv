@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*",
+    "#client/*": "./src/client/*",
+    "#server/*": "./src/server/*",
+    "#shared/*": "./src/shared/*"
   },
   "scripts": {
     "dev": "vite dev --port 3000",

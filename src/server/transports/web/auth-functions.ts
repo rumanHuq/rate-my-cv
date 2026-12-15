@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { authStateSchema } from "#/schemas/authSchemas.ts";
+import { authStateSchema } from "#shared/contracts/auth/index.ts";
 
 /**
  * Server functions for reading/clearing auth state from client code.
@@ -9,14 +9,15 @@ import { authStateSchema } from "#/schemas/authSchemas.ts";
 
 export const getAuthStateFn = createServerFn({ method: "GET" }).handler(async () => {
   const { getCookie } = await import("@tanstack/react-start/server");
-  const { SESSION_COOKIE, getAuthState } = await import("#/services/authSessionService.ts");
+  const { SESSION_COOKIE, getAuthState } =
+    await import("#server/services/auth/auth-session-service.ts");
   return authStateSchema.parse(getAuthState(getCookie(SESSION_COOKIE)));
 });
 
 export const signOutFn = createServerFn({ method: "POST" }).handler(async () => {
   const { deleteCookie, getCookie } = await import("@tanstack/react-start/server");
   const { SESSION_COOKIE, deleteSession, getAuthState } =
-    await import("#/services/authSessionService.ts");
+    await import("#server/services/auth/auth-session-service.ts");
   deleteSession(getCookie(SESSION_COOKIE));
   deleteCookie(SESSION_COOKIE, { path: "/" });
   return authStateSchema.parse(getAuthState(undefined));
