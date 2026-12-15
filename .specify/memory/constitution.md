@@ -1,13 +1,13 @@
-<!-- Sync Impact Report: Version change: 1.1.0 → 1.2.0 (MINOR: 1 new principle added: XI. UI Consistency)
-- Modified principles: VII. Structure and Naming Conventions updated to reference Mantine; IX. Simplicity referenced for dependency justification
-- Added sections: XI. UI Consistency
-- Removed sections: None (styling decision resolved — Mantine is the definitive styling system)
+<!-- Sync Impact Report: Version change: 1.2.0 → 1.3.0 (MINOR: 1 new principle added: XII. Tooling & Runtime)
+- Modified principles: None (new principle added)
+- Added sections: XII. Tooling & Runtime
+- Removed sections: None
 - Templates requiring updates:
-  ✅ .specify/templates/plan-template.md - Constitution Check section aligned
-  ✅ .specify/templates/spec-template.md - Scope/requirements aligned (Mantine-dependent components noted)
-  ✅ .specify/templates/tasks-template.md - Task categorization updated for Mantine-driven component tasks
-  ⚠ .specify/templates/constitution-template.md - Template itself updated; future congnatiosn should use this updated template
-  ⚠ README.md - Provider references updated from Anthropic/Claude to OpenRouter (API key env var, LLM provider)
+  ✅ .specify/templates/plan-template.md - Constitution Check section aligned (verified no references)
+  ✅ .specify/templates/spec-template.md - Scope/requirements aligned (no principle conflicts)
+  ✅ .specify/templates/tasks-template.md - Task categorization updated (no principle conflicts)
+  ✅ .specify/templates/constitution-template.md - Template itself updated; future congnatiosns should use this updated template
+  ⚠ README.md - Provider references updated from Anthropic/Claude to OpenRouter (API key env var, LLM provider) - no tooling principle conflicts
 - Follow-up TODOs: None (all placeholders resolved)
 
 -- >
@@ -50,8 +50,11 @@ No implementation begins without an approved spec, plan, and tasks. Open technic
 ### XI. UI Consistency
 UI MUST be built from Mantine components wherever an equivalent exists. Custom components are created only when Mantine has no suitable one, and the reason is noted in the plan. Styling MUST use Mantine's own theming and styling mechanism. Ad-hoc inline styles and a second styling system MUST NOT be introduced without a recorded justification. **Accessibility provided by Mantine MUST NOT be bypassed or overridden.**
 
+### XII. Tooling & Runtime
+Node.js 26 is the required runtime. No other Node version may be referenced in any document, config, or CI. npm (the version bundled with Node 26) is the only package manager; pnpm, yarn and bun MUST NOT be used or mentioned in any commands, docs, scripts, or CI. All install and run commands in docs use npm (`npm ci`, `npm install`, `npm run <script>`). The project must declare `"engines": {"node": ">=26"}` in `package.json` and commit `package-lock.json` to version control.
+
 ## Governance
 
 Amendments require a documented rationale and a semantic version bump. The constitution is the source of truth for all principles listed above. Every plan must pass a constitution check before implementation. Complexity and scope changes must be justified against the principles.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.3.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
