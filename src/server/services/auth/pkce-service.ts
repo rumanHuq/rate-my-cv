@@ -144,7 +144,7 @@ export async function handleCallback(request: Request, deps: PkceDeps = {}): Pro
     return authErrorRedirect("exchange_failed", secure);
   }
 
-  const session = await createSession({
+  const { token } = await createSession({
     apiKey: exchange.key,
     userId: exchange.userId,
   });
@@ -152,6 +152,6 @@ export async function handleCallback(request: Request, deps: PkceDeps = {}): Pro
 
   return redirectWithCookies(returnTo, [
     ...pkceClearCookies(secure),
-    serializeCookie(SESSION_COOKIE, session.sessionId, SESSION_MAX_AGE_SECONDS, secure),
+    serializeCookie(SESSION_COOKIE, token, SESSION_MAX_AGE_SECONDS, secure),
   ]);
 }

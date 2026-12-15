@@ -16,7 +16,7 @@ export interface CvParseLogger {
 }
 
 export interface CvParseDeps {
-  getAuthContext?: (request: Request) => AuthContext;
+  getAuthContext?: (request: Request) => AuthContext | Promise<AuthContext>;
   assertSameOrigin?: (request: Request) => void;
   parseCv?: (input: ParseCvInput) => Promise<CvParseResponse>;
   logger?: Partial<CvParseLogger>;
@@ -36,7 +36,7 @@ export async function handleCvParse(request: Request, deps: CvParseDeps = {}): P
     error: deps.logger?.error ?? (() => {}),
   };
   try {
-    (deps.getAuthContext ?? getAuthContext)(request);
+    await (deps.getAuthContext ?? getAuthContext)(request);
     (deps.assertSameOrigin ?? assertSameOrigin)(request);
   } catch (err) {
     if (err instanceof Response) return err;

@@ -11,7 +11,7 @@ export interface ModelListLogger {
 }
 
 export interface ModelListDeps {
-  getAuthContext?: (request: Request) => AuthContext;
+  getAuthContext?: (request: Request) => AuthContext | Promise<AuthContext>;
   listModels?: (includeNonStrict: boolean) => Promise<ModelListResponse>;
   logger?: Partial<ModelListLogger>;
 }
@@ -33,7 +33,7 @@ export async function handleModelList(
     error: deps.logger?.error ?? (() => {}),
   };
   try {
-    (deps.getAuthContext ?? getAuthContext)(request);
+    await (deps.getAuthContext ?? getAuthContext)(request);
   } catch (err) {
     if (err instanceof Response) return err;
     throw err;

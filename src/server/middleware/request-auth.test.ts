@@ -9,12 +9,12 @@ function request(cookieId?: string) {
   });
 }
 
-const resolve = (id: string | undefined) =>
+const resolve = async (id: string | undefined) =>
   id === "good" ? { userId: "user-1", apiKey: SECRET } : undefined;
 
 describe("getAuthContext", () => {
-  it("returns server-only auth context for a valid session", () => {
-    const ctx = getAuthContext(request("good"), { resolveSession: resolve });
+  it("returns server-only auth context for a valid session", async () => {
+    const ctx = await getAuthContext(request("good"), { resolveSession: resolve });
     expect(ctx).toEqual({ userId: "user-1", apiKey: SECRET });
   });
 
@@ -22,7 +22,7 @@ describe("getAuthContext", () => {
     for (const req of [request(), request("expired")]) {
       let caught: unknown;
       try {
-        getAuthContext(req, { resolveSession: resolve });
+        await getAuthContext(req, { resolveSession: resolve });
       } catch (e) {
         caught = e;
       }

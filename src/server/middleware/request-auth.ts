@@ -6,7 +6,7 @@ import {
 } from "#server/services/auth/auth-session-service.ts";
 
 /**
- * Resolve the existing PKCE session into a server-only auth context.
+ * Resolve the sealed session cookie into a server-only auth context.
  * The API key exists only inside this server process: it is passed as a plain
  * service argument and never serialized to clients or logs (Constitution III).
  */
@@ -16,18 +16,23 @@ export interface AuthContext {
 }
 
 export interface RequestAuthDeps {
-  resolveSession?: (sessionId: string | undefined) => AuthContext | undefined;
+  resolveSession?: (
+    token: string | undefined,
+  ) => AuthContext | undefined | Promise<AuthContext | undefined>;
 }
 
-function defaultResolve(sessionId: string | undefined): AuthContext | undefined {
-  const record = getSession(sessionId);
+async function defaultResolve(token: string | undefined): Promise<AuthContext | undefined> {
+  const record = await getSession(token);
   return record ? { userId: record.userId, apiKey: record.apiKey } : undefined;
 }
 
-export function getAuthContext(request: Request, deps: RequestAuthDeps = {}): AuthContext {
+export async function getAuthContext(
+  request: Request,
+  deps: RequestAuthDeps = {},
+): Promise<AuthContext> {
   const resolve = deps.resolveSession ?? defaultResolve;
-  const sessionId = parseCookies(request).get(SESSION_COOKIE);
-  const ctx = resolve(sessionId);
+  const token = parseCookies(request).get(SESSION_COOKIE);
+  const ctx = await resolve(token);
   if (!ctx) {
     throw new Response(JSON.stringify(errorBody("unauthenticated")), {
       status: 401,

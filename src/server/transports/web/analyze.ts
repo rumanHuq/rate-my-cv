@@ -28,7 +28,7 @@ export interface AnalyzeLogger {
 }
 
 export interface AnalyzeDeps {
-  getAuthContext?: (request: Request) => AuthContext;
+  getAuthContext?: (request: Request) => AuthContext | Promise<AuthContext>;
   assertSameOrigin?: (request: Request) => void;
   streamAnalysis?: (input: StreamAnalysisInput) => Promise<AsyncIterable<unknown>>;
   logger?: Partial<AnalyzeLogger>;
@@ -47,7 +47,7 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps = {}): P
   };
   let authContext: AuthContext;
   try {
-    authContext = (deps.getAuthContext ?? getAuthContext)(request);
+    authContext = await (deps.getAuthContext ?? getAuthContext)(request);
     (deps.assertSameOrigin ?? assertSameOrigin)(request);
   } catch (err) {
     if (err instanceof Response) return err;

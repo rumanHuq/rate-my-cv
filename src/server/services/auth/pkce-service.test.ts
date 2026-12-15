@@ -1,11 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { handleCallback, startPkceFlow } from "./pkce-service.ts";
-import {
-  SESSION_COOKIE,
-  clearSessionsForTests,
-  getAuthState,
-  getSession,
-} from "./auth-session-service.ts";
+import { SESSION_COOKIE, getAuthState, getSession } from "./auth-session-service.ts";
 
 const deps = {
   createChallenge: async () => ({
@@ -24,10 +19,6 @@ const deps = {
 function setCookies(response: Response): Array<string> {
   return response.headers.getSetCookie();
 }
-
-beforeEach(() => {
-  clearSessionsForTests();
-});
 
 describe("startPkceFlow (FR-002, US2)", () => {
   it("redirects to OpenRouter with PKCE params and sets httpOnly pkce cookies", async () => {
@@ -90,12 +81,14 @@ describe("handleCallback (FR-003..FR-005, US3)", () => {
     const sessionCookie = cookies.find((c) => c.startsWith(`${SESSION_COOKIE}=`));
     expect(sessionCookie).toBeDefined();
     expect(sessionCookie).toContain("HttpOnly");
-    const sessionId = sessionCookie?.split(";")[0]?.split("=")[1] ?? "";
-    expect(getAuthState(sessionId)).toEqual({
+    const token = decodeURIComponent(sessionCookie?.split(";")[0]?.split("=")[1] ?? "");
+    expect(token).not.toBe("");
+    expect(token).not.toContain("sk-or-secret-key");
+    expect(await getAuthState(token)).toEqual({
       isAuthenticated: true,
       userId: "user-1",
     });
-    expect(getSession(sessionId)?.apiKey).toBe("sk-or-secret-key");
+    expect((await getSession(token))?.apiKey).toBe("sk-or-secret-key");
 
     // FR-007/SC-003: credential must not appear in redirect or cookies.
     const everything = `${response.headers.get("location")}\n${cookies.join("\n")}`;

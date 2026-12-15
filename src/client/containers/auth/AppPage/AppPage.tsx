@@ -28,7 +28,7 @@ export function AppPage({ userId }: AppPageProps) {
     <Container size="md" py="xl">
       <Stack gap="md">
         <Group justify="space-between">
-          <Title order={1}>Your dashboard</Title>
+          <Title order={1}>Your Dashboard</Title>
           <SignOutButton onSignOut={handleSignOut} pending={pending} />
         </Group>
         <Text>

@@ -11,14 +11,15 @@ export const getAuthStateFn = createServerFn({ method: "GET" }).handler(async ()
   const { getCookie } = await import("@tanstack/react-start/server");
   const { SESSION_COOKIE, getAuthState } =
     await import("#server/services/auth/auth-session-service.ts");
-  return authStateSchema.parse(getAuthState(getCookie(SESSION_COOKIE)));
+  return authStateSchema.parse(await getAuthState(getCookie(SESSION_COOKIE)));
 });
 
 export const signOutFn = createServerFn({ method: "POST" }).handler(async () => {
-  const { deleteCookie, getCookie } = await import("@tanstack/react-start/server");
-  const { SESSION_COOKIE, deleteSession, getAuthState } =
+  const { deleteCookie } = await import("@tanstack/react-start/server");
+  const { SESSION_COOKIE, getAuthState } =
     await import("#server/services/auth/auth-session-service.ts");
-  deleteSession(getCookie(SESSION_COOKIE));
+  // Sealed sessions are stateless: clearing the cookie is sign-out. A copied
+  // token stays valid until expiry or SESSION_SECRET rotation.
   deleteCookie(SESSION_COOKIE, { path: "/" });
-  return authStateSchema.parse(getAuthState(undefined));
+  return authStateSchema.parse(await getAuthState(undefined));
 });
