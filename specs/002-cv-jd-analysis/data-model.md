@@ -97,19 +97,24 @@ missing categories are excluded via renormalisation (FR-024).
 
 ## ModelOption (client-safe DTO)
 
-| Field            | Type                              | Notes                                             |
-| ---------------- | --------------------------------- | ------------------------------------------------- |
-| `id`             | string                            | OpenRouter model id (may include `:free` variant) |
-| `label`          | string                            | Display name                                      |
-| `contextLength`  | number                            | Always ≥32,000 for listed models (FR-001)         |
-| `capabilityTier` | `structured \| json-mode`       | Drives default visibility (FR-002)                |
+| Field            | Type                      | Notes                                             |
+| ---------------- | ------------------------- | ------------------------------------------------- |
+| `id`             | string                    | OpenRouter model id (may include `:free` variant) |
+| `label`          | string                    | Display name                                      |
+| `contextLength`  | number                    | Always ≥32,000 for listed models (FR-001)         |
+| `capabilityTier` | `structured \| json-mode` | Drives default visibility (FR-002)                |
 
-Server-internal catalogue fields (pricing, modalities, supported parameters)
-are never sent to the client. Default list = `structured` tier; opt-in toggle
-also shows `json-mode` only. Models with no structured-output support are
-excluded from the DTO entirely and are never selectable (clarified FR-002).
-`defaultModelId` = first structured-tier eligible model under deterministic
-sort (context length descending, then model id ascending, research.md §12).
+Server-internal catalogue fields (pricing, modalities, supported parameters,
+reported maximum output capacity) are never sent to the client; the reported
+maximum output capacity is retained server-side as the ceiling source for
+the run output allowance (FR-033) and as the primary default-selection key
+(FR-003). Default list = `structured` tier; opt-in toggle also shows
+`json-mode` only. Models with no structured-output support are excluded from
+the DTO entirely and are never selectable (clarified FR-002).
+`defaultModelId` = among models selectable under FR-002 in the current list
+context, largest reported maximum output capacity first (unreported ranks
+below reported), then context length descending, then model id ascending
+(clarified FR-003, research.md §6/§12).
 
 ## UploadedCV (transient, never persisted)
 
@@ -124,6 +129,7 @@ server persistence — FR-030); sent back to the analyze endpoint as validated
 | Field                             | Type                                                                             | Notes                                                     |
 | --------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `modelId`                         | string                                                                           | Selected (or fallback-applied) model                      |
+| `outputAllowanceTokens`           | number                                                                           | Run output allowance: selected model's reported maximum bounded by remaining context, no fixed app ceiling (FR-033); metadata only, never logged with CV/JD content |
 | `rubricVersion` / `promptVersion` | string                                                                           | From versioned prompt module (Constitution V)             |
 | `startedAt`                       | timestamp                                                                        | At send                                                   |
 | `firstFieldAt`                    | timestamp \| null                                                                | First non-empty partial observed                          |

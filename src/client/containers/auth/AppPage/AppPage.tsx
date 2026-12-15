@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Container, Group, Stack, Text, Title } from "@mantine/core";
 import { signOutRequest } from "#client/api/authApi.ts";
 import { SignOutButton } from "#client/components/auth/SignOutButton/SignOutButton.tsx";
+import { AnalyzeCv } from "#client/containers/cv-analysis/AnalyzeCv/AnalyzeCv.tsx";
 
 interface AppPageProps {
   userId: string | null;
@@ -31,9 +32,9 @@ export function AppPage({ userId }: AppPageProps) {
           <SignOutButton onSignOut={handleSignOut} pending={pending} />
         </Group>
         <Text>
-          {userId ? `Signed in with OpenRouter (user ${userId}).` : "Signed in with OpenRouter."}{" "}
-          Your CV analysis tools will appear here.
+          {userId ? `Signed in with OpenRouter (user ${userId}).` : "Signed in with OpenRouter."}
         </Text>
+        <AnalyzeCv />
       </Stack>
     </Container>
   );

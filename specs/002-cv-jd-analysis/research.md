@@ -77,30 +77,56 @@ not from memory of older APIs.
 - **Decision**: Server-side `chat()` call uses `stream: true`,
   `outputSchema: AnalysisSchema`, the versioned system prompt, and
   `modelOptions: { temperature: 0.2, maxCompletionTokens }` (adapter forwards
-  these OpenRouter base options). `maxCompletionTokens` is computed per model:
-  clamp(model context − estimated input tokens − 1,024 safety margin, 2,048,
-  8,192). Estimated input tokens are defined deterministically as
+  these OpenRouter base options). `maxCompletionTokens` is the run output
+  allowance (spec FR-033): the minimum of the selected model's reported
+  maximum output capacity (`topProvider.maxCompletionTokens` in the
+  catalogue, §6) and the context remaining after the estimated input and
+  the 1,024-token safety margin. When the provider reports no maximum, the
+  remaining-context term alone bounds the allowance. There is no fixed
+  app-wide ceiling and no preferred target size. Estimated input tokens are
+  defined deterministically as
   `ceil((system prompt + user message characters) / 4)` over the assembled
   messages the prompt builder produces. Before any upstream call, the service
   preflight-blocks the run (typed `context_too_large`, no upstream spend)
-  when estimated input + 2,048 minimum output reserve + 1,024 safety margin
-  exceeds the selected model's context length (clarified FR-007/SC-012, §12);
-  inputs are never silently truncated. Retry is configured only at the adapter/SDK layer
-  (`retryCodes: ['429', '5XX']` in `OpenRouterConfig`); no application-level
-  retry loop wraps the structured stream.
+  only when estimated input + 1,024 safety margin ≥ the selected model's
+  context length, i.e. no context remains for output (clarified FR-007/
+  SC-012, §12); there is no fixed output reserve. Inputs are never silently
+  truncated. Retry is configured only at the adapter/SDK layer
+  (`retryCodes: ['429', '5XX']` in `OpenRouterConfig`), exactly one automatic
+  retry on rate limiting (2 upstream attempts total, clarified FR-026); no
+  application-level retry loop wraps the structured stream.
 - **Rationale**: Temperature ≈0.2 favors consistent scoring across runs
-  (spec prompt §6.4). A context-aware output cap prevents the common
-  truncation failure from oversized prompts while staying within the model's
-  window; 8,192 ceiling exceeds the ~3,000-token target so verbose analyses
-  (10 gaps, 8 checks, 5 rewrites) are not cut off by default. The installed
-  types note the structured-output call itself is not retried by `chat()`
-  retry, and SDK-level 429 retry preserves FR-026's "limited retry, then tell
-  user to try another model" without duplicating partial output.
-- **Alternatives considered**: Fixed 3,000-token cap for all models (rejected:
-  truncation-prone for the full output shape on large-context models);
-  app-level retry of the whole run (rejected: can emit a second partial stream
-  and double-spend quota); provider defaults for temperature (rejected:
-  scoring consistency across models is a product requirement).
+  (spec prompt §6.4). Eligible models are free (completion price zero), so a
+  larger allowance costs the user nothing per token, while the former fixed
+  8,192 ceiling was the proven truncation cause: a realistic full analysis
+  (10 gaps, 8 checks, 5 rewrites, unbounded keyword/strength lists) runs to
+  ≈8,185 visible tokens before any reasoning tokens, which spend the same
+  `maxCompletionTokens` budget on reasoning models. Free models report
+  maxima far above 8,192 (catalogue `topProvider.maxCompletionTokens`), so
+  the allowance follows the downstream model's own capacity, bounded by
+  remaining context. Never request above the reported maximum: a provider
+  may silently clamp to the routed endpoint's lower limit, recreating
+  invisible truncation. Longer allowances can mean longer waits, which
+  SC-010 already covers (no completion-time guarantee; cancel via FR-028).
+  The installed types note the structured-output call itself is not retried
+  by `chat()` retry, and the exactly-one SDK-level 429 retry preserves
+  FR-026's bound (one retry, then tell user to try another model) without
+  duplicating partial output. The allowance is the total completion budget:
+  on reasoning models it covers reasoning plus visible JSON with no reserved
+  reasoning fraction (clarified FR-033), so cut-off at the total cap remains
+  ordinary truncation (FR-027).
+- **Alternatives considered**: Fixed 8,192-token ceiling for all models
+  (rejected: arbitrary, below most free models' reported maxima, and the
+  direct cause of `finish_reason=length` truncation on full analyses);
+  fixed ~3,000-token target with the allowance shrunk to meet it (rejected:
+  completeness within the model's own capacity outranks brevity, FR-033,
+  and reasoning tokens make any fixed visible target truncation-prone);
+  omitting `maxCompletionTokens` to rely on provider defaults (rejected:
+  defaults are unpredictable and can sit below the reported maximum,
+  silently truncating); app-level retry of the whole run (rejected: can
+  emit a second partial stream and double-spend quota); provider defaults
+  for temperature (rejected: scoring consistency across models is a product
+  requirement).
 
 ## 5. Hosting: long-running server vs serverless
 
@@ -132,6 +158,10 @@ not from memory of older APIs.
   - eligible iff `pricing` is zero (prompt and completion `"0"`), input and
     output modalities include `text`, and `contextLength ≥ 32,000` (or null →
     ineligible);
+  - the reported maximum output capacity (`topProvider.maxCompletionTokens`,
+    possibly null) is retained server-side alongside pricing as the ceiling
+    source for the run output allowance (FR-033, §4); it is internal
+    catalogue data like pricing and is never sent to the client;
   - tier `structured` iff `supportedParameters` includes `structured_outputs`;
   - tier `json-mode` iff it includes `response_format` but not strict
     structured outputs (adapter automatically falls back to JSON mode and adds
@@ -140,10 +170,12 @@ not from memory of older APIs.
     entirely and never selectable (clarified FR-002/SC-002 supersedes the
     earlier `none` tier).
     Default list shows `structured` tier only (FR-002); an explicit opt-in
-    includes `json-mode` only. Default model = first structured-tier eligible
-    model under a deterministic sort (context length descending, then model
-    id ascending); a selected id no longer eligible at run start
-    falls back to that default with user notification (FR-003).
+    includes `json-mode` only. Default model (clarified FR-003) = among
+    models selectable under FR-002 in the current list/run context, the one
+    with the largest reported maximum output capacity, then context length
+    descending, then model id ascending; models with no reported maximum
+    rank below any model with a reported capacity. A selected id no longer
+    eligible at run start falls back to that default with user notification.
 - **Rationale**: This is the only source that carries pricing, context length,
   modalities, and supported parameters together, which FR-001/FR-002 filtering
   and tagging require. Server-side fetching keeps any key usage server-only,
@@ -153,7 +185,9 @@ not from memory of older APIs.
   catalogue handling to every client, no caching benefit, larger payloads);
   static hard-coded model list (rejected: drifts, breaks FR-003 fallback);
   the adapter's static model-meta union as the eligibility source (rejected:
-  no pricing/context truth, stale by construction).
+  no pricing/context truth, stale by construction); context-length-first
+  default sort (rejected: superseded by clarified FR-003 — largest reported
+  output capacity first aligns the default with the FR-033 allowance).
 
 ## 7. CV file parsing per format, limits, and failure behavior
 
@@ -292,16 +326,22 @@ not from memory of older APIs.
   `cvText` ≤1,000,000 chars, `jobDescription` ≤100,000 chars — schema
   violations are 400 `invalid_request`; these are DoS guards, not eligibility
   (the 10 MB upload cap and context-fit rule govern eligibility).
-  (b) Context-fit preflight (§4 estimator): block before upstream when
-  estimated input + 2,048 reserve + 1,024 margin exceeds selected model
-  context, typed `context_too_large` (422) with larger-context/shorten
-  guidance; never truncate silently (FR-007/SC-012). (c) Privacy-notice
+  (b) Context-fit preflight (§4 estimator): block before upstream only when
+  estimated input + 1,024 margin ≥ selected model context (no context
+  remains for output), typed `context_too_large` (422) with
+  larger-context/shorten guidance; never truncate silently (FR-007/SC-012,
+  as clarified: no fixed output reserve). Runs that pass receive output
+  allowance up to the selected model's reported maximum bounded by
+  remaining context (FR-033, §4) — no fixed ceiling and no reserve floor.
+  (c) Privacy-notice
   acknowledgement lives in `client/lib/cvAnalysisPrivacyNotice.ts`:
   key `rmc_cv_analysis_privacy_notice_v1`, boolean acknowledgement only (no
   CV/JD/results), `try/catch` around browser storage with in-memory fallback
   for the current page session when storage is unavailable (notice then
-  reappears next fresh page/profile load). (d) Catalogue default sort is
-  deterministic — context descending, id ascending (§6).
+  reappears next fresh page/profile load). (d) Catalogue default selection
+  is deterministic per clarified FR-003 — largest reported maximum output
+  capacity first (unreported ranks below reported), then context descending,
+  then id ascending, within the FR-002 selectable pool (§6).
 - **Rationale**: Each item was the deferred half of a spec clarification:
   maxima bound request size before parsing cost, the estimator makes the
   output cap and preflight exactly testable, and a dedicated client lib

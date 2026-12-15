@@ -1,7 +1,7 @@
 import { callbackQuerySchema, exchangeResponseSchema } from "#shared/contracts/auth/index.ts";
 import type { AuthError, ExchangeResponse } from "#shared/contracts/auth/index.ts";
 import { getServerConfig } from "#server/config/server-config.ts";
-import { getOpenRouterClient } from "#server/lib/openrouter-client.ts";
+import { getOpenRouterClient } from "#server/lib/openrouter/client.ts";
 import { isSecureRequest } from "#server/utils/is-secure-request.ts";
 import { sanitizeReturnTo } from "#server/utils/sanitize-return-to.ts";
 import {

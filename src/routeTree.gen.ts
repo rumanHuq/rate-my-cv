@@ -8,115 +8,191 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as AppRouteImport } from "./routes/app";
-import { Route as ApiAuthCallbackRouteImport } from "./routes/api/auth/callback";
-import { Route as ApiAuthLoginRouteImport } from "./routes/api/auth/login";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as ApiAnalyzeRouteImport } from './routes/api/analyze'
+import { Route as ApiModelsRouteImport } from './routes/api/models'
+import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
+import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiCvParseRouteImport } from './routes/api/cv/parse'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AppRoute = AppRouteImport.update({
-  id: "/app",
-  path: "/app",
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const ApiAnalyzeRoute = ApiAnalyzeRouteImport.update({
+  id: '/api/analyze',
+  path: '/api/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiModelsRoute = ApiModelsRouteImport.update({
+  id: '/api/models',
+  path: '/api/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
-  id: "/api/auth/callback",
-  path: "/api/auth/callback",
+  id: '/api/auth/callback',
+  path: '/api/auth/callback',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
-  id: "/api/auth/login",
-  path: "/api/auth/login",
+  id: '/api/auth/login',
+  path: '/api/auth/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const ApiCvParseRoute = ApiCvParseRouteImport.update({
+  id: '/api/cv/parse',
+  path: '/api/cv/parse',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/app": typeof AppRoute;
-  "/api/auth/callback": typeof ApiAuthCallbackRoute;
-  "/api/auth/login": typeof ApiAuthLoginRoute;
+  '/': typeof IndexRoute
+  '/app': typeof AppRoute
+  '/api/analyze': typeof ApiAnalyzeRoute
+  '/api/models': typeof ApiModelsRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/cv/parse': typeof ApiCvParseRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/app": typeof AppRoute;
-  "/api/auth/callback": typeof ApiAuthCallbackRoute;
-  "/api/auth/login": typeof ApiAuthLoginRoute;
+  '/': typeof IndexRoute
+  '/app': typeof AppRoute
+  '/api/analyze': typeof ApiAnalyzeRoute
+  '/api/models': typeof ApiModelsRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/cv/parse': typeof ApiCvParseRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/app": typeof AppRoute;
-  "/api/auth/callback": typeof ApiAuthCallbackRoute;
-  "/api/auth/login": typeof ApiAuthLoginRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/app': typeof AppRoute
+  '/api/analyze': typeof ApiAnalyzeRoute
+  '/api/models': typeof ApiModelsRoute
+  '/api/auth/callback': typeof ApiAuthCallbackRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/cv/parse': typeof ApiCvParseRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/app" | "/api/auth/callback" | "/api/auth/login";
-  fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/app" | "/api/auth/callback" | "/api/auth/login";
-  id: "__root__" | "/" | "/app" | "/api/auth/callback" | "/api/auth/login";
-  fileRoutesById: FileRoutesById;
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/api/analyze'
+    | '/api/models'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/cv/parse'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/app'
+    | '/api/analyze'
+    | '/api/models'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/cv/parse'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/api/analyze'
+    | '/api/models'
+    | '/api/auth/callback'
+    | '/api/auth/login'
+    | '/api/cv/parse'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  AppRoute: typeof AppRoute;
-  ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute;
-  ApiAuthLoginRoute: typeof ApiAuthLoginRoute;
+  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRoute
+  ApiAnalyzeRoute: typeof ApiAnalyzeRoute
+  ApiModelsRoute: typeof ApiModelsRoute
+  ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiAuthLoginRoute: typeof ApiAuthLoginRoute
+  ApiCvParseRoute: typeof ApiCvParseRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/app": {
-      id: "/app";
-      path: "/app";
-      fullPath: "/app";
-      preLoaderRoute: typeof AppRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/api/auth/callback": {
-      id: "/api/auth/callback";
-      path: "/api/auth/callback";
-      fullPath: "/api/auth/callback";
-      preLoaderRoute: typeof ApiAuthCallbackRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/api/auth/login": {
-      id: "/api/auth/login";
-      path: "/api/auth/login";
-      fullPath: "/api/auth/login";
-      preLoaderRoute: typeof ApiAuthLoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/analyze': {
+      id: '/api/analyze'
+      path: '/api/analyze'
+      fullPath: '/api/analyze'
+      preLoaderRoute: typeof ApiAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/models': {
+      id: '/api/models'
+      path: '/api/models'
+      fullPath: '/api/models'
+      preLoaderRoute: typeof ApiModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/callback': {
+      id: '/api/auth/callback'
+      path: '/api/auth/callback'
+      fullPath: '/api/auth/callback'
+      preLoaderRoute: typeof ApiAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/login': {
+      id: '/api/auth/login'
+      path: '/api/auth/login'
+      fullPath: '/api/auth/login'
+      preLoaderRoute: typeof ApiAuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cv/parse': {
+      id: '/api/cv/parse'
+      path: '/api/cv/parse'
+      fullPath: '/api/cv/parse'
+      preLoaderRoute: typeof ApiCvParseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRoute,
+  ApiAnalyzeRoute: ApiAnalyzeRoute,
+  ApiModelsRoute: ApiModelsRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
-};
+  ApiCvParseRoute: ApiCvParseRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx";
-import type { createStart } from "@tanstack/react-start";
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
   }
 }

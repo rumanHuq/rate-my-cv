@@ -13,6 +13,9 @@ references inline). No implementation code lives here — see `contracts/` and
   TXT — plus one scanned/image-only PDF and one file over 10 MB (for error
   checks). A short sample job description.
 - Network access to OpenRouter (catalogue + chat completions).
+- A GitHub remote for the CI workflow (`.github/workflows/ci.yml`) to run —
+  this local repo currently has no remote configured (`git remote -v` is
+  empty), so CI is dormant until a remote is added and pushed (T002).
 
 ## Automated checks
 
@@ -84,3 +87,14 @@ OpenRouter, open the protected analysis page). Then verify:
 - Phase 0 tuning: repeat step 4 across 3–4 free models (streaming and
   all-at-once) and keep the runs (partial/final/errors) for schema/prompt
   tuning before any polished results UI work (spec Assumptions).
+- Implementation automated evidence (2026-12-15, T057/T060): `npm run lint`,
+  `npm run format:check`, `npm run typecheck`, `npm test` (94 passed), and
+  `npm run build` all pass; built-server smoke returns the exact 401 exemplar
+  from `/api/models`, `/api/cv/parse`, and `/api/analyze` when unauthenticated;
+  sentinel strings appear only in test fixtures under `src/` (zero hits in
+  non-test source), and no `console.log` exists in the new server code.
+- Pending manual evidence (T050 live tuning, T058 live models, T059 manual
+  accessibility half): not executed in the CLI implementation environment —
+  no OpenRouter credentials or browser/screen-reader available there. Run
+  steps 1–9 above in a signed-in browser session to complete them; do not
+  treat the automated evidence above as a substitute.

@@ -11,12 +11,12 @@ AG-UI run input (parsed by `chatParamsFromRequest`), authenticated +
 same-origin checked, with per-run data in `forwardedProps` (chat body params),
 re-validated server-side by `analyzeRequestParamsSchema`:
 
-| Field                    | Type                        | Notes                                                          |
-| ------------------------ | --------------------------- | -------------------------------------------------------------- |
-| `modelId`                | string, required            | Must currently be eligible (else FR-003 fallback applies)      |
+| Field                    | Type                                          | Notes                                                          |
+| ------------------------ | --------------------------------------------- | -------------------------------------------------------------- |
+| `modelId`                | string, required                              | Must currently be eligible (else FR-003 fallback applies)      |
 | `cvText`                 | string, required, non-empty, ≤1,000,000 chars | Extracted text returned by `/api/cv/parse`                     |
-| `jobDescription`         | string, required, non-empty, ≤100,000 chars | User-entered JD text                                           |
-| `includeNonStrictModels` | boolean, optional           | Records the model's tier visibility choice for fallback checks |
+| `jobDescription`         | string, required, non-empty, ≤100,000 chars   | User-entered JD text                                           |
+| `includeNonStrictModels` | boolean, optional                             | Records the model's tier visibility choice for fallback checks |
 
 Client-sent message content is only a run trigger; the server builds the
 actual system/user messages (versioned prompt module; CV/JD delimited as
@@ -40,8 +40,9 @@ lifecycle; client-visible semantics:
   (`metadata.tanstack.rawText`, code `structured-output-parse-failed`) for
   the debug view only. Last partial remains on screen (FR-027). User-facing
   message MUST be the exact exemplar: `We couldn't complete this analysis because the model's answer didn't match the expected format. Please try again or switch models.`
-- **Rate limit** (terminal, after SDK retry): user-facing message MUST be
-  `This free model is busy right now. Please wait a moment or try another model.` (FR-026).
+- **Rate limit** (terminal, after exactly one automatic SDK-layer retry —
+  2 upstream attempts total, no app-level retry loop): user-facing message
+  MUST be `This free model is busy right now. Please wait a moment or try another model.` (FR-026).
 - **Truncation** (terminal): user-facing message MUST be
   `The model's answer was cut off before it finished. Please try again or choose a model with a larger output limit.`
 - **Other upstream error** (terminal): user-facing message MUST be
@@ -64,17 +65,17 @@ derived client-side from hook state/metadata per FR-014 — no extra endpoint.
 
 ## Errors before streaming
 
-| Status | Body                               | Meaning                                                                                   |
-| ------ | ---------------------------------- | ----------------------------------------------------------------------------------------- |
-Bodies carry `error` plus the exact exemplar `message` for that code (same
-cross-contract exemplars as `cv-parse.md` where codes coincide); changing an
-exemplar requires updating this contract.
+| Status                                                                       | Body | Meaning |
+| ---------------------------------------------------------------------------- | ---- | ------- |
+| Bodies carry `error` plus the exact exemplar `message` for that code (same   |
+| cross-contract exemplars as `cv-parse.md` where codes coincide); changing an |
+| exemplar requires updating this contract.                                    |
 
-| 401    | `{ "error": "unauthenticated", "message": "Please sign in to continue." }`   | No valid session → sign-in redirect, no run started                                       |
-| 403    | `{ "error": "csrf_rejected", "message": "This action was blocked for security reasons. Please try again from the app." }`     | Forged/cross-site request; nothing parsed or sent upstream                                |
-| 400    | `{ "error": "invalid_request", "message": "Some information for this analysis is missing or too large. Please check your CV, job description, and model selection, then try again." }`   | Malformed run body or failed `forwardedProps` validation (missing/empty/oversized CV, JD, or model) |
-| 409    | `{ "error": "no_eligible_model", "message": "No free model is currently available for this analysis. Please try again later." }` | No eligible free model available to run/fall back to                                      |
-| 422    | `{ "error": "context_too_large", "message": "This CV and job description are too large for the selected model. Please choose a larger-context model or shorten the inputs." }` | Context-fit preflight blocked the run before any upstream call (estimated input + 2,048 reserve + 1,024 margin exceeds selected model context). Inputs are never silently truncated (FR-007/SC-012) |
+| 401 | `{ "error": "unauthenticated", "message": "Please sign in to continue." }` | No valid session → sign-in redirect, no run started |
+| 403 | `{ "error": "csrf_rejected", "message": "This action was blocked for security reasons. Please try again from the app." }` | Forged/cross-site request; nothing parsed or sent upstream |
+| 400 | `{ "error": "invalid_request", "message": "Some information for this analysis is missing or too large. Please check your CV, job description, and model selection, then try again." }` | Malformed run body or failed `forwardedProps` validation (missing/empty/oversized CV, JD, or model) |
+| 409 | `{ "error": "no_eligible_model", "message": "No free model is currently available for this analysis. Please try again later." }` | No eligible free model available to run/fall back to |
+| 422 | `{ "error": "context_too_large", "message": "This CV and job description are too large for the selected model. Please choose a larger-context model or shorten the inputs." }` | Context-fit preflight blocked the run before any upstream call (estimated input + 1,024 margin ≥ selected model context, i.e. no context remains for output; no fixed output reserve). Passing runs receive output allowance up to the selected model's reported maximum bounded by remaining context, with no fixed app ceiling (FR-007/FR-033 as clarified). Inputs are never silently truncated (FR-007/SC-012) |
 
 Once streaming starts, failures are in-stream terminal events (above), never
 HTTP errors mid-stream. Nothing in the response ever contains the user's API

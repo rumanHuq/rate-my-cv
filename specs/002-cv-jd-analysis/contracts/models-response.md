@@ -39,18 +39,21 @@ Rules:
   structured-output support are excluded from the response entirely and are
   never selectable (clarified FR-002). Default response contains `structured`
   only; `includeNonStrict=true` also includes `json-mode`.
-- `defaultModelId` is the first structured-tier model under deterministic
-  sort (context length descending, then model id ascending). If the client's
-  selected model is absent from a refreshed list, the client adopts
-  `defaultModelId` and notifies the user (FR-003).
+- `defaultModelId` is deterministic (clarified FR-003): among models
+  selectable under FR-002 in the current list context, the one with the
+  largest reported maximum output capacity first (models with no reported
+  capacity rank below any with a reported capacity), then context length
+  descending, then model id ascending. If the client's selected model is
+  absent from a refreshed list, the client adopts `defaultModelId` and
+  notifies the user (FR-003).
 - Catalogue is fetched server-side and cached 5 minutes; clients never see
   pricing/modalities/parameter details.
 
 ## Errors
 
-| Status | Body                                 | Meaning                                                        |
-| ------ | ------------------------------------ | -------------------------------------------------------------- |
-| 401    | `{ "error": "unauthenticated", "message": "Please sign in to continue." }`     | No valid session; client redirects to sign-in                  |
+| Status | Body                                                                                                                        | Meaning                                                        |
+| ------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 401    | `{ "error": "unauthenticated", "message": "Please sign in to continue." }`                                                  | No valid session; client redirects to sign-in                  |
 | 502    | `{ "error": "catalog_unavailable", "message": "We couldn't load the model list right now. Please try again in a moment." }` | Upstream catalogue fetch failed; retry offered, no run started |
 
 Bodies carry the exact exemplar `message` for the code (clarified error
