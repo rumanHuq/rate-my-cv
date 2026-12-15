@@ -28,7 +28,7 @@ npm run build
 - **Frontend Framework**: TanStack Start
 - **Routing**: TanStack Router
 - **State Management**: TanStack Store
-- **Styling**: TBD
+- **Styling**: Mantine (component library and styling system)
 - **AI Integration**: OpenRouter SDK, Tanstack AI
 
 ## Paraglide i18n

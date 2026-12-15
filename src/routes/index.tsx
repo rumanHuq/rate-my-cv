@@ -1,11 +1,4 @@
+import { Demo } from "#/components/MantineDemo.tsx";
 import { createFileRoute } from "@tanstack/react-router";
 
-function Home() {
-  return (
-    <div>
-      <p>Let's go'</p>
-    </div>
-  );
-}
-
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({ component: Demo });

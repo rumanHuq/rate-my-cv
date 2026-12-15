@@ -1,10 +1,9 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-
+import mantineCoreStyles from "@mantine/core/styles.css?url";
+import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/core";
 import { getLocale } from "#/paraglide/runtime";
-
-import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
   beforeLoad: async () => {
@@ -14,38 +13,26 @@ export const Route = createRootRoute({
       document.documentElement.setAttribute("lang", getLocale());
     }
   },
-
   head: () => ({
     meta: [
-      {
-        charSet: "utf-8",
-      },
-      {
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      },
-      {
-        title: "TanStack Start Starter",
-      },
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "TanStack Start Starter" },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
+    links: [{ rel: "stylesheet", href: mantineCoreStyles }],
   }),
   shellComponent: RootDocument,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={getLocale()}>
+    <html lang={getLocale()} {...mantineHtmlProps}>
       <head>
+        <ColorSchemeScript />
         <HeadContent />
       </head>
       <body>
-        {children}
+        <MantineProvider>{children}</MantineProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",

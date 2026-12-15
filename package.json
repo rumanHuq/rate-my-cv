@@ -12,6 +12,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mantine/core": "^9.9.1",
+    "@mantine/dropzone": "^9.9.1",
+    "@mantine/form": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "@tanstack/ai": "1.13.1",
     "@tanstack/ai-anthropic": "1.4.0",
     "@tanstack/ai-client": "1.5.0",
@@ -43,6 +47,9 @@
     "@vitejs/plugin-react": "^6.0.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "postcss": "^8.5.35",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
     "typescript": "^7.0.2",
     "vite": "^8.0.0"
   },

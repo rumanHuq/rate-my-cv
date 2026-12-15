@@ -1,11 +1,11 @@
-<!-- Sync Impact Report: Version change: 1.0.0 → 1.1.0 (MINOR: 5 new principles added: VI. Code Quality Enforced by Tooling, VII. Structure and Naming Conventions, VIII. Testing, IX. Simplicity, X. Spec-Driven Workflow)
-- Modified principles: Original template had 5 principles (I-V); updated constitution has 10 principles (I-X). Principles I-V carried forward with updated wording; Principles VI-X are new additions.
-- Added sections: VI. Code Quality Enforced by Tooling, VII. Structure and Naming Conventions, VIII. Testing, IX. Simplicity, X. Spec-Driven Workflow
-- Removed sections: None
+<!-- Sync Impact Report: Version change: 1.1.0 → 1.2.0 (MINOR: 1 new principle added: XI. UI Consistency)
+- Modified principles: VII. Structure and Naming Conventions updated to reference Mantine; IX. Simplicity referenced for dependency justification
+- Added sections: XI. UI Consistency
+- Removed sections: None (styling decision resolved — Mantine is the definitive styling system)
 - Templates requiring updates:
-  ✅ .specify/templates/plan-template.md - Constitution Check section aligned (references constitution file generically)
-  ✅ .specify/templates/spec-template.md - Scope/requirements aligned (testing discipline reflected in acceptance criteria)
-  ✅ .specify/templates/tasks-template.md - Task categorization updated for new principle-driven task types (observability, versioning, testing discipline)
+  ✅ .specify/templates/plan-template.md - Constitution Check section aligned
+  ✅ .specify/templates/spec-template.md - Scope/requirements aligned (Mantine-dependent components noted)
+  ✅ .specify/templates/tasks-template.md - Task categorization updated for Mantine-driven component tasks
   ⚠ .specify/templates/constitution-template.md - Template itself updated; future congnatiosn should use this updated template
   ⚠ README.md - Provider references updated from Anthropic/Claude to OpenRouter (API key env var, LLM provider)
 - Follow-up TODOs: None (all placeholders resolved)
@@ -36,7 +36,7 @@ Prompts and scoring rubrics are versioned in dedicated modules; every AI result 
 A linter and formatter are mandatory, configured in the repo, and run in CI and as a pre-commit hook. Lint and type errors must be zero—warnings must not accumulate. Disabling a rule requires an inline comment explaining why; blanket file-level disables are forbidden. Naming and structure rules from Principle VII must be enforced by lint rules wherever tooling allows.
 
 ### VII. Structure and Naming Conventions
-UI splits into `src/components/` (reusable, presentational) and `src/containers/` (page-level, data-aware). Every component or container lives in a directory named identically to its entry file (e.g., `src/containers/Home/Home.tsx`, `src/components/DatePicker/DatePicker.tsx`). `index.ts`/`.tsx` files and barrel re-exports are forbidden—imports must use the real file path. React `.tsx` files and their directories use PascalCase; all other files (utilities, hooks, schemas, server functions, services, config) use camelCase. Files belonging to one component (tests, styles, local types) live in its directory and share its name (e.g., `DatePicker.test.tsx`). TanStack Start route files, including API routes, follow the router's own naming rules and are exempt from camelCase, but they must stay thin—wiring up the route and delegating to containers or server functions. Business logic MUST NOT live in route files. Generated files and tool config files are exempt from naming rules and MUST NOT be edited by hand.
+UI splits into `src/components/` (reusable, presentational, including thin wrappers around Mantine components and project-specific components) and `src/containers/` (page-level, data-aware). Every component or container lives in a directory named identically to its entry file (e.g., `src/containers/Home/Home.tsx`, `src/components/DatePicker/DatePicker.tsx`). `index.ts`/`.tsx` files and barrel re-exports are forbidden—imports must use the real file path. React `.tsx` files and their directories use PascalCase; all other files (utilities, hooks, schemas, server functions, services, config) use camelCase. Files belonging to one component (tests, styles, local types) live in its directory and share its name (e.g., `DatePicker.test.tsx`). TanStack Start route files, including API routes, follow the router's own naming rules and are exempt from camelCase, but they must stay thin—wiring up the route and delegating to containers or server functions. **Business logic MUST NOT live in route files.** Generated files and tool config files are exempt from naming rules and MUST NOT be edited by hand. **This principle clarifies that `src/components/` holds project-specific components, including thin wrappers around Mantine components, and does not re-implement what the library provides.**
 
 ### VIII. Testing
 Critical logic and server functions are tested with the LLM and auth mocked; no feature ships without tests for its acceptance criteria. Every new feature must have test coverage that verifies the acceptance criteria, and tests must pass before a feature is considered complete.
@@ -47,7 +47,11 @@ The smallest viable solution is always preferred; implementation follows vertica
 ### X. Spec-Driven Workflow
 No implementation begins without an approved spec, plan, and tasks. Open technical decisions are resolved and recorded in the plan before work proceeds. The spec, plan, and task files live in `/specs/` and are versioned alongside the codebase.
 
+### XI. UI Consistency
+UI MUST be built from Mantine components wherever an equivalent exists. Custom components are created only when Mantine has no suitable one, and the reason is noted in the plan. Styling MUST use Mantine's own theming and styling mechanism. Ad-hoc inline styles and a second styling system MUST NOT be introduced without a recorded justification. **Accessibility provided by Mantine MUST NOT be bypassed or overridden.**
+
 ## Governance
+
 Amendments require a documented rationale and a semantic version bump. The constitution is the source of truth for all principles listed above. Every plan must pass a constitution check before implementation. Complexity and scope changes must be justified against the principles.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
