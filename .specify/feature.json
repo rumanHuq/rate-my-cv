@@ -1,1 +1,3 @@
-{ "feature_directory": "specs/002-cv-jd-analysis" }
+{
+  "feature_directory": "specs/003-openrouter-ttl-session-expiry"
+}

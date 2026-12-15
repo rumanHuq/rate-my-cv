@@ -54,6 +54,7 @@ Rules:
 | Status | Body                                                                                                                        | Meaning                                                        |
 | ------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | 401    | `{ "error": "unauthenticated", "message": "Please sign in to continue." }`                                                  | No valid session; client redirects to sign-in                  |
+| 401    | `{ "error": "session_expired", "message": "Your session has ended. Please sign in with OpenRouter again." }`                 | Credential auth-rejected by OpenRouter (003 FR-010); session cookie cleared, client lands with expiry notice |
 | 502    | `{ "error": "catalog_unavailable", "message": "We couldn't load the model list right now. Please try again in a moment." }` | Upstream catalogue fetch failed; retry offered, no run started |
 
 Bodies carry the exact exemplar `message` for the code (clarified error

@@ -104,6 +104,7 @@ export type AnalysisErrorKind =
   | "validation_failed"
   | "rate_limited"
   | "truncated"
+  | "session_expired"
   | "upstream_error";
 
 /** Classify a provider/stream error into a user-facing exemplar category (FR-026/FR-027). */
@@ -134,6 +135,15 @@ export function classifyAnalysisError(input: {
     haystack.includes("output limit")
   ) {
     return "truncated";
+  }
+  // 003 FR-010 layer 2: upstream auth rejection mid-stream forces logout
+  // (client clears cookie + navigates with the expiry notice).
+  if (
+    haystack.includes("401") ||
+    haystack.includes("unauthorized") ||
+    haystack.includes("invalid api key")
+  ) {
+    return "session_expired";
   }
   return "upstream_error";
 }

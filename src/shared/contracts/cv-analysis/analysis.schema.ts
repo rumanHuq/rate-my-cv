@@ -132,6 +132,7 @@ export type AnalyzeRequestParams = z.infer<typeof analyzeRequestParamsSchema>;
  */
 export const ERROR_MESSAGES = {
   unauthenticated: "Please sign in to continue.",
+  session_expired: "Your session has ended. Please sign in with OpenRouter again.",
   csrf_rejected: "This action was blocked for security reasons. Please try again from the app.",
   unsupported_type:
     "This file type isn't supported. Please upload a PDF, DOCX, ODT, Markdown (.md), or TXT file.",

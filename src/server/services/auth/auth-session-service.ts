@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fetchCurrentKeyInfo, type KeyInfoOutcome } from "#server/lib/openrouter/key-info.ts";
 import { authStateSchema, userSessionSchema } from "#shared/contracts/auth/index.ts";
 import type { AuthState, UserSession } from "#shared/contracts/auth/index.ts";
 import { getServerConfig } from "#server/config/server-config.ts";
@@ -11,6 +12,10 @@ import { sanitizeReturnTo } from "#server/utils/sanitize-return-to.ts";
  * survive Vite module reloads and full process restarts. Tradeoff: no
  * server-side revocation; sign-out clears the cookie, and rotating
  * SESSION_SECRET invalidates every outstanding cookie.
+ *
+ * Lifetime (003): `expiresAt` is the OpenRouter-reported credential expiry
+ * fixed at sign-in, or null for a key with no expiration. Null records never
+ * expire by time; they end via sign-out/revocation/auth-error forced logout.
  */
 
 export const SESSION_COOKIE = "rmc_session";
@@ -18,7 +23,13 @@ export const PKCE_VERIFIER_COOKIE = "rmc_pkce_verifier";
 export const PKCE_STATE_COOKIE = "rmc_pkce_state";
 export const RETURN_TO_COOKIE = "rmc_return_to";
 
-export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+/**
+ * Cookie container bound for unbounded (null-expiry) sessions: browsers drop
+ * persistent cookies after roughly 400 days, so this is the longest-lived
+ * container the platform honors. It is NOT a session-validity rule — the
+ * record itself carries no expiry (003 research §4).
+ */
+export const SESSION_CONTAINER_MAX_AGE_SECONDS = 400 * 24 * 60 * 60;
 export const PKCE_MAX_AGE_SECONDS = 600;
 
 export interface ServerSessionRecord extends UserSession {
@@ -32,7 +43,8 @@ const serverSessionRecordSchema = z.object({
   apiKey: z.string().min(1),
   apiKeyHash: z.string().min(1),
   authenticatedAt: z.string().min(1),
-  expiresAt: z.string().min(1),
+  /** Provider-reported expiry instant fixed at sign-in; null = no expiration. */
+  expiresAt: z.string().nullable(),
 });
 
 export interface SessionSecretDeps {
@@ -127,6 +139,8 @@ export async function hashApiKey(apiKey: string): Promise<string> {
 export async function createSession(input: {
   apiKey: string;
   userId: string | null;
+  /** Provider-reported credential expiry instant, or null if none reported. */
+  expiresAt: string | null;
 }): Promise<{ record: ServerSessionRecord; token: string }> {
   const now = new Date();
   const record: ServerSessionRecord = {
@@ -135,9 +149,47 @@ export async function createSession(input: {
     apiKey: input.apiKey,
     apiKeyHash: await hashApiKey(input.apiKey),
     authenticatedAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000).toISOString(),
+    expiresAt: input.expiresAt,
   };
   return { record, token: await sealSession(record) };
+}
+
+/**
+ * Cookie Max-Age for a session expiry: seconds remaining when the provider
+ * reported an expiry, otherwise the 400-day container bound (the record
+ * itself stays unbounded; see SESSION_CONTAINER_MAX_AGE_SECONDS).
+ */
+export function sessionCookieMaxAgeSeconds(
+  expiresAt: string | null,
+  nowMs: number = Date.now(),
+): number {
+  if (expiresAt === null) return SESSION_CONTAINER_MAX_AGE_SECONDS;
+  return Math.max(1, Math.ceil((Date.parse(expiresAt) - nowMs) / 1000));
+}
+
+/** Decode a sealed token without applying expiry. Undefined = unusable token. */
+async function decodeSession(
+  token: string,
+  secret: string,
+): Promise<ServerSessionRecord | undefined> {
+  try {
+    const combined = base64UrlToBytes(token);
+    if (combined.length <= 12) return undefined;
+    const iv = new Uint8Array(combined.subarray(0, 12));
+    const ciphertext = new Uint8Array(combined.subarray(12));
+    const key = await getSessionKey(secret);
+    const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+    const parsed = serverSessionRecordSchema.safeParse(
+      JSON.parse(new TextDecoder().decode(plaintext)),
+    );
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function isExpired(record: ServerSessionRecord): boolean {
+  return record.expiresAt !== null && Date.parse(record.expiresAt) <= Date.now();
 }
 
 /**
@@ -150,22 +202,8 @@ export async function getSession(
   deps: SessionSecretDeps = {},
 ): Promise<ServerSessionRecord | undefined> {
   if (!token) return undefined;
-  try {
-    const combined = base64UrlToBytes(token);
-    if (combined.length <= 12) return undefined;
-    const iv = new Uint8Array(combined.subarray(0, 12));
-    const ciphertext = new Uint8Array(combined.subarray(12));
-    const key = await getSessionKey(deps.sessionSecret ?? getServerConfig().sessionSecret);
-    const plaintext = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
-    const parsed = serverSessionRecordSchema.safeParse(
-      JSON.parse(new TextDecoder().decode(plaintext)),
-    );
-    if (!parsed.success) return undefined;
-    if (new Date(parsed.data.expiresAt).getTime() <= Date.now()) return undefined;
-    return parsed.data;
-  } catch {
-    return undefined;
-  }
+  const record = await decodeSession(token, deps.sessionSecret ?? getServerConfig().sessionSecret);
+  return record && !isExpired(record) ? record : undefined;
 }
 
 /** Client-safe authentication state derived from a sealed token (FR-001). */
@@ -173,10 +211,15 @@ export async function getAuthState(
   token: string | undefined,
   deps: SessionSecretDeps = {},
 ): Promise<AuthState> {
-  const record = await getSession(token, deps);
+  const record = token
+    ? await decodeSession(token, deps.sessionSecret ?? getServerConfig().sessionSecret)
+    : undefined;
+  const expired = record !== undefined && isExpired(record);
+  const valid = record && !expired ? record : undefined;
   return authStateSchema.parse({
-    isAuthenticated: record !== undefined,
-    userId: record?.userId ?? null,
+    isAuthenticated: valid !== undefined,
+    userId: valid?.userId ?? null,
+    sessionExpired: expired,
   });
 }
 
@@ -184,6 +227,35 @@ export async function getAuthState(
 export function getProtectedRedirect(state: AuthState, returnTo: string): string | null {
   if (state.isAuthenticated) return null;
   return `/?returnTo=${encodeURIComponent(sanitizeReturnTo(returnTo))}`;
+}
+
+export type CredentialVerdict = "valid" | "auth_error" | "unavailable";
+
+export interface CredentialVerdictDeps {
+  fetchCurrentKeyInfo?: (input: { origin: string; apiKey: string }) => Promise<KeyInfoOutcome>;
+}
+
+/**
+ * Live credential check for transports (003 FR-010): callers map
+ * `auth_error` to forced logout, `unavailable` to "proceed, session
+ * untouched", `valid` to proceed. Never throws for upstream failures.
+ */
+export async function validateSessionCredential(
+  input: { origin: string; apiKey: string },
+  deps: CredentialVerdictDeps = {},
+): Promise<CredentialVerdict> {
+  const fetchKeyInfo = deps.fetchCurrentKeyInfo ?? fetchCurrentKeyInfo;
+  let outcome: KeyInfoOutcome;
+  try {
+    outcome = await fetchKeyInfo(input);
+  } catch {
+    return "unavailable";
+  }
+  return outcome.status === "ok"
+    ? "valid"
+    : outcome.status === "auth_error"
+      ? "auth_error"
+      : "unavailable";
 }
 
 export function toPublicSession(record: ServerSessionRecord): UserSession {

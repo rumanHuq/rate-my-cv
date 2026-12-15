@@ -9,6 +9,7 @@ const ERROR_MESSAGES: Record<AuthError, string> = {
   state_mismatch:
     "That sign-in link didn't match your browser session. Please try connecting again.",
   exchange_failed: "We couldn't complete sign-in with OpenRouter. Please try again.",
+  session_expired: "Your session has ended. Please sign in with OpenRouter again.",
 };
 
 interface LandingProps {

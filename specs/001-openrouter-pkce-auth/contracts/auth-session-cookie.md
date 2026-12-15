@@ -14,7 +14,7 @@ Defines the secure HTTP-only cookie used to store the authentication state and s
 | `secure`   | `true`                                    | Only sent over HTTPS (constitution Principle III: secrets never exposed to client)              |
 | `sameSite` | `Strict`                                  | Prevents CSRF via cross-site requests (constitution Principle XI: UI consistency and security)  |
 | `path`     | `/`                                       | Available across the entire application                                                         |
-| `maxAge`   | Session-level or configured timeout       | Session duration; cleared on browser close or sign-out                                          |
+| `maxAge`   | Derived at sign-in (003)                  | Seconds until provider-reported key expiry, else 400-day container bound; cleared on sign-out/forced logout |
 | `domain`   | (None, or app domain)                     | If set, matches the application domain                                                          |
 
 ## Lifecycle

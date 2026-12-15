@@ -7,6 +7,7 @@ import {
 
 const auth = () => ({ userId: "u1", apiKey: "sk-test" });
 const passCsrf = () => {};
+const validVerdict = async () => "valid" as const;
 
 async function* oneChunk() {
   yield { type: "CUSTOM", name: "structured-output.complete", value: { object: { ok: true } } };
@@ -39,6 +40,7 @@ describe("handleAnalyze", () => {
     const res = await handleAnalyze(request(validProps), {
       getAuthContext: auth,
       assertSameOrigin: passCsrf,
+      validateCredential: validVerdict,
       streamAnalysis: async (input: StreamAnalysisInput) => {
         seen = input;
         return oneChunk();
@@ -76,6 +78,7 @@ describe("handleAnalyze", () => {
     const ctxRes = await handleAnalyze(request(validProps), {
       getAuthContext: auth,
       assertSameOrigin: passCsrf,
+      validateCredential: validVerdict,
       streamAnalysis: async () => {
         throw new AnalysisServiceError("context_too_large");
       },
@@ -86,6 +89,7 @@ describe("handleAnalyze", () => {
     const noneRes = await handleAnalyze(request(validProps), {
       getAuthContext: auth,
       assertSameOrigin: passCsrf,
+      validateCredential: validVerdict,
       streamAnalysis: async () => {
         throw new AnalysisServiceError("no_eligible_model");
       },
@@ -111,5 +115,37 @@ describe("handleAnalyze", () => {
     });
     expect(res.status).toBe(401);
     expect(called).toBe(false);
+  });
+
+  it("pre-call auth_error verdict forces logout before streaming (003 FR-010)", async () => {
+    let called = false;
+    const res = await handleAnalyze(request(validProps), {
+      getAuthContext: auth,
+      assertSameOrigin: passCsrf,
+      validateCredential: async () => "auth_error" as const,
+      streamAnalysis: async () => {
+        called = true;
+        return oneChunk();
+      },
+    });
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { error: string; message: string };
+    expect(body.error).toBe("session_expired");
+    expect(body.message).toBe("Your session has ended. Please sign in with OpenRouter again.");
+    const setCookie = res.headers.getSetCookie().join("\n");
+    expect(setCookie).toContain("rmc_session=");
+    expect(setCookie).toContain("Max-Age=0");
+    expect(setCookie).not.toContain("sk-test");
+    expect(called).toBe(false);
+  });
+
+  it("pre-call unavailable verdict proceeds to streaming (003 FR-010)", async () => {
+    const res = await handleAnalyze(request(validProps), {
+      getAuthContext: auth,
+      assertSameOrigin: passCsrf,
+      validateCredential: async () => "unavailable" as const,
+      streamAnalysis: async () => oneChunk(),
+    });
+    expect(res.status).toBe(200);
   });
 });

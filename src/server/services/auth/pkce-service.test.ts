@@ -72,7 +72,10 @@ describe("handleCallback (FR-003..FR-005, US3)", () => {
           cookie: "rmc_pkce_verifier=test-verifier; rmc_return_to=%2Fdashboard",
         },
       }),
-      { exchangeCode: exchangeOk },
+      {
+        exchangeCode: exchangeOk,
+        fetchCurrentKeyInfo: async () => ({ status: "ok", info: { expiresAt: null } }),
+      },
     );
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("/dashboard");
@@ -87,6 +90,7 @@ describe("handleCallback (FR-003..FR-005, US3)", () => {
     expect(await getAuthState(token)).toEqual({
       isAuthenticated: true,
       userId: "user-1",
+      sessionExpired: false,
     });
     expect((await getSession(token))?.apiKey).toBe("sk-or-secret-key");
 
@@ -148,5 +152,72 @@ describe("handleCallback (FR-003..FR-005, US3)", () => {
     );
     expect(response.headers.get("location")).toBe("/?auth_error=exchange_failed");
     expect(setCookies(response).join("\n")).not.toContain(SESSION_COOKIE);
+  });
+});
+
+describe("handleCallback session lifetime (003 US1, FR-001/FR-008/FR-011)", () => {
+  const exchangeOk = async () => ({ key: "sk-or-secret-key", userId: "user-1" });
+  const callbackRequest = () =>
+    new Request("http://localhost:3000/api/auth/callback?code=abc123", {
+      headers: { cookie: "rmc_pkce_verifier=test-verifier" },
+    });
+  const sessionCookieOf = (res: Response) =>
+    setCookies(res).find((c) => c.startsWith(`${SESSION_COOKIE}=`) && !c.includes("Max-Age=0"));
+  const tokenOf = (res: Response) =>
+    decodeURIComponent(sessionCookieOf(res)?.split(";")[0]?.split("=")[1] ?? "");
+
+  it("future provider expiry fixes session expiry and cookie Max-Age", async () => {
+    const expiresAt = new Date(Date.now() + 3_600_000).toISOString();
+    const res = await handleCallback(callbackRequest(), {
+      exchangeCode: exchangeOk,
+      fetchCurrentKeyInfo: async () => ({ status: "ok", info: { expiresAt } }),
+    });
+    expect(res.headers.get("location")).toBe("/app");
+    const maxAge = Number(/Max-Age=(\d+)/.exec(sessionCookieOf(res) ?? "")?.[1]);
+    expect(maxAge).toBeGreaterThan(3590);
+    expect(maxAge).toBeLessThanOrEqual(3600);
+    expect((await getSession(tokenOf(res)))?.expiresAt).toBe(expiresAt);
+  });
+
+  it("null provider expiry creates an unbounded session with container cookie", async () => {
+    const res = await handleCallback(callbackRequest(), {
+      exchangeCode: exchangeOk,
+      fetchCurrentKeyInfo: async () => ({ status: "ok", info: { expiresAt: null } }),
+    });
+    expect(sessionCookieOf(res)).toContain("Max-Age=34560000");
+    const record = await getSession(tokenOf(res));
+    expect(record?.expiresAt).toBeNull();
+    expect(record?.apiKey).toBe("sk-or-secret-key");
+  });
+
+  it("already-elapsed provider expiry establishes no session (recoverable)", async () => {
+    const res = await handleCallback(callbackRequest(), {
+      exchangeCode: exchangeOk,
+      fetchCurrentKeyInfo: async () => ({
+        status: "ok",
+        info: { expiresAt: new Date(Date.now() - 1000).toISOString() },
+      }),
+    });
+    expect(res.headers.get("location")).toBe("/?auth_error=invalid");
+    expect(sessionCookieOf(res)).toBeUndefined();
+  });
+
+  it("key-info auth error fails closed with no session", async () => {
+    const res = await handleCallback(callbackRequest(), {
+      exchangeCode: exchangeOk,
+      fetchCurrentKeyInfo: async () => ({ status: "auth_error" }),
+    });
+    expect(res.headers.get("location")).toBe("/?auth_error=exchange_failed");
+    expect(sessionCookieOf(res)).toBeUndefined();
+  });
+
+  it("key-info unavailable fails closed with no session (FR-011, no guessed lifetime)", async () => {
+    const res = await handleCallback(callbackRequest(), {
+      exchangeCode: exchangeOk,
+      fetchCurrentKeyInfo: async () => ({ status: "unavailable" }),
+    });
+    expect(res.headers.get("location")).toBe("/?auth_error=exchange_failed");
+    expect(sessionCookieOf(res)).toBeUndefined();
+    expect(setCookies(res).join("\n")).toContain("rmc_pkce_verifier=;"); // flow cookies discarded
   });
 });

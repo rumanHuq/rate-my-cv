@@ -20,10 +20,13 @@ Defines the response from exchanging the authorization code + code verifier for 
 
 | Parameter       | Type    | Description                                                        |
 | --------------- | ------- | ------------------------------------------------------------------ |
-| `api_key`       | string  | The OpenRouter API key for authenticating API requests             |
-| `expires_in`    | integer | Seconds until the API key expires (if applicable)                  |
-| `token_type`    | string  | Token type (typically "Bearer")                                    |
-| `refresh_token` | string  | (Optional) Refresh token for obtaining a new API key, if supported |
+| `key`           | string  | The OpenRouter API key for authenticating API requests (verified against pinned SDK 1.5.232: response is exactly `{ key, userId }`, 003 research §1) |
+| `userId`        | string \| null | User ID associated with the API key                          |
+
+Session lifetime is NOT carried by this response. Since 003, the app reads
+the key's provider expiry (`expiresAt`, or null when non-expiring) from the
+current-key metadata call immediately after exchange; no refresh token
+exists in this flow.
 
 ## Validation Rules
 
@@ -51,9 +54,7 @@ Defines the response from exchanging the authorization code + code verifier for 
 
 ```json
 {
-  "api_key": "sk-or-...",
-  "expires_in": 3600,
-  "token_type": "Bearer",
-  "refresh_token": "rsh-or-..."
+  "key": "sk-or-...",
+  "userId": "user-123"
 }
 ```

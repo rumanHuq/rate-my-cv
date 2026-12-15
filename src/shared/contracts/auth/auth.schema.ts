@@ -15,10 +15,21 @@ export const exchangeResponseSchema = z.object({
 });
 export type ExchangeResponse = z.infer<typeof exchangeResponseSchema>;
 
+/**
+ * Normalized view of OpenRouter's current-key metadata (003): only the
+ * credential expiry instant is retained — null when the key has no expiration.
+ * All other key-info fields are discarded at the server lib boundary.
+ */
+export const currentKeyInfoSchema = z.object({
+  expiresAt: z.string().nullable(),
+});
+export type CurrentKeyInfo = z.infer<typeof currentKeyInfoSchema>;
+
 /** Client-safe authentication state. Never carries credentials. */
 export const authStateSchema = z.object({
   isAuthenticated: z.boolean(),
   userId: z.string().nullable(),
+  sessionExpired: z.boolean(),
 });
 export type AuthState = z.infer<typeof authStateSchema>;
 
@@ -29,6 +40,7 @@ export const authErrorSchema = z.enum([
   "missing_verifier",
   "state_mismatch",
   "exchange_failed",
+  "session_expired",
 ]);
 export type AuthError = z.infer<typeof authErrorSchema>;
 
@@ -44,6 +56,7 @@ export const userSessionSchema = z.object({
   userId: z.string().nullable(),
   apiKeyHash: z.string().min(1),
   authenticatedAt: z.string().min(1),
-  expiresAt: z.string().min(1),
+  /** Provider-reported credential expiry instant; null = no expiration (003). */
+  expiresAt: z.string().nullable(),
 });
 export type UserSession = z.infer<typeof userSessionSchema>;

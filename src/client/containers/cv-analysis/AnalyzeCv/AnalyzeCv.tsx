@@ -14,6 +14,7 @@ import {
   overallScore,
   topPriorities,
 } from "#shared/contracts/cv-analysis/analysis-scoring.ts";
+import { signOutRequest } from "#client/api/authApi.ts";
 import {
   CvAnalysisApiError,
   createAnalysisConnection,
@@ -56,7 +57,10 @@ function mapDebugError(error: Error | undefined): DebugErrorInfo | null {
   const code = extractCode(error);
   const haystack = `${code ?? ""} ${error.message}`.toLowerCase();
   let exemplar: string = ERROR_MESSAGES.upstream_error;
-  if (
+  if (code === "session_expired" || haystack.includes("session_expired")) {
+    // 003: must precede the 401 → unauthenticated branch below.
+    exemplar = ERROR_MESSAGES.session_expired;
+  } else if (
     haystack.includes("structured-output-parse-failed") ||
     haystack.includes("structured-output-validation-failed") ||
     haystack.includes("validation")
@@ -146,6 +150,10 @@ export function AnalyzeCv() {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
+        if (err instanceof CvAnalysisApiError && err.code === "session_expired") {
+          void navigate({ to: "/", search: { auth_error: "session_expired" } });
+          return;
+        }
         if (err instanceof CvAnalysisApiError && err.status === 401) {
           void navigate({ to: "/" });
           return;
@@ -176,7 +184,15 @@ export function AnalyzeCv() {
   }
 
   useEffect(() => {
-    if (error && mapDebugError(error)?.message === ERROR_MESSAGES.unauthenticated) {
+    const message = error ? mapDebugError(error)?.message : undefined;
+    if (message === ERROR_MESSAGES.session_expired) {
+      // Stream already started, so the server could not clear the cookie;
+      // sign out client-side, then land with the expiry notice (003).
+      void (async () => {
+        await signOutRequest().catch(() => undefined);
+        await navigate({ to: "/", search: { auth_error: "session_expired" } });
+      })();
+    } else if (message === ERROR_MESSAGES.unauthenticated) {
       void navigate({ to: "/" });
     }
   }, [error, navigate]);

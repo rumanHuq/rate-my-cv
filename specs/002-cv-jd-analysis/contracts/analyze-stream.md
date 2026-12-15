@@ -72,6 +72,7 @@ derived client-side from hook state/metadata per FR-014 — no extra endpoint.
 | exemplar requires updating this contract.                                    |
 
 | 401 | `{ "error": "unauthenticated", "message": "Please sign in to continue." }` | No valid session → sign-in redirect, no run started |
+| 401 | `{ "error": "session_expired", "message": "Your session has ended. Please sign in with OpenRouter again." }` | Pre-call credential check auth-rejected (003 FR-010); session cookie cleared, run never starts. Mid-stream auth rejections arrive as in-stream terminal `session_expired` errors instead (client signs out + lands with notice) |
 | 403 | `{ "error": "csrf_rejected", "message": "This action was blocked for security reasons. Please try again from the app." }` | Forged/cross-site request; nothing parsed or sent upstream |
 | 400 | `{ "error": "invalid_request", "message": "Some information for this analysis is missing or too large. Please check your CV, job description, and model selection, then try again." }` | Malformed run body or failed `forwardedProps` validation (missing/empty/oversized CV, JD, or model) |
 | 409 | `{ "error": "no_eligible_model", "message": "No free model is currently available for this analysis. Please try again later." }` | No eligible free model available to run/fall back to |

@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  SESSION_CONTAINER_MAX_AGE_SECONDS,
   createSession,
   getAuthState,
   getProtectedRedirect,
   getSession,
   sealSession,
   serializeCookie,
+  sessionCookieMaxAgeSeconds,
 } from "./auth-session-service.ts";
 
 const OTHER_SECRET = "other-test-secret-also-at-least-32-chars-long!!";
@@ -15,6 +17,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
     const { record, token } = await createSession({
       apiKey: "sk-or-test",
       userId: "user-9",
+      expiresAt: null,
     });
     expect(record.apiKeyHash).toMatch(/^[0-9a-f]{64}$/);
     expect(token).not.toBe(record.sessionId);
@@ -25,11 +28,16 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
     expect(await getAuthState(token)).toEqual({
       isAuthenticated: true,
       userId: "user-9",
+      sessionExpired: false,
     });
   });
 
   it("survives module reload (dev-server restart simulation)", async () => {
-    const { token } = await createSession({ apiKey: "sk-or-test", userId: "user-9" });
+    const { token } = await createSession({
+      apiKey: "sk-or-test",
+      userId: "user-9",
+      expiresAt: null,
+    });
 
     vi.resetModules();
     const fresh = await import("./auth-session-service.ts");
@@ -37,6 +45,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
     expect(await fresh.getAuthState(token)).toEqual({
       isAuthenticated: true,
       userId: "user-9",
+      sessionExpired: false,
     });
   });
 
@@ -44,13 +53,22 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
     expect(await getAuthState(undefined)).toEqual({
       isAuthenticated: false,
       userId: null,
+      sessionExpired: false,
     });
   });
 
   it("unknown, tampered, wrong-secret, and expired tokens are unauthenticated", async () => {
-    const { record, token } = await createSession({ apiKey: "sk-or-test", userId: "user-9" });
+    const { record, token } = await createSession({
+      apiKey: "sk-or-test",
+      userId: "user-9",
+      expiresAt: null,
+    });
 
-    expect(await getAuthState("nope")).toEqual({ isAuthenticated: false, userId: null });
+    expect(await getAuthState("nope")).toEqual({
+      isAuthenticated: false,
+      userId: null,
+      sessionExpired: false,
+    });
     expect(await getSession("nope")).toBeUndefined();
 
     const tampered = `${token.slice(0, -2)}${token.endsWith("AA") ? "BB" : "AA"}`;
@@ -60,6 +78,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
     expect(await getAuthState(token, { sessionSecret: OTHER_SECRET })).toEqual({
       isAuthenticated: false,
       userId: null,
+      sessionExpired: false,
     });
 
     const expired = await sealSession({
@@ -67,18 +86,67 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       expiresAt: new Date(Date.now() - 1000).toISOString(),
     });
     expect(await getSession(expired)).toBeUndefined();
+    // Expired-but-well-formed is distinguished from absent/tampered (003 US2).
+    expect(await getAuthState(expired)).toEqual({
+      isAuthenticated: false,
+      userId: null,
+      sessionExpired: true,
+    });
+  });
+
+  it("null-expiry records never time-expire; future-expiry records stay valid (003)", async () => {
+    const future = new Date(Date.now() + 60_000).toISOString();
+    const { token } = await createSession({
+      apiKey: "sk-or-test",
+      userId: "user-9",
+      expiresAt: future,
+    });
+    expect((await getSession(token))?.expiresAt).toBe(future);
+
+    const { record } = await createSession({
+      apiKey: "sk-or-test",
+      userId: "user-9",
+      expiresAt: null,
+    });
+    const unbounded = await sealSession({ ...record, expiresAt: null });
+    expect((await getSession(unbounded))?.sessionId).toBe(record.sessionId);
+  });
+
+  it("legacy string-expiry records still parse (003 backward compat)", async () => {
+    const { record } = await createSession({
+      apiKey: "sk-or-test",
+      userId: "user-9",
+      expiresAt: null,
+    });
+    const legacyExpiry = new Date(Date.now() + 3_600_000).toISOString();
+    const legacy = await sealSession({ ...record, expiresAt: legacyExpiry });
+    expect((await getSession(legacy))?.expiresAt).toBe(legacyExpiry);
+  });
+});
+
+describe("sessionCookieMaxAgeSeconds (003)", () => {
+  it("uses seconds remaining for reported expiries", () => {
+    const now = Date.parse("2030-01-01T00:00:00.000Z");
+    expect(sessionCookieMaxAgeSeconds("2030-01-01T01:00:00.000Z", now)).toBe(3600);
+  });
+
+  it("uses the container bound for unbounded sessions", () => {
+    expect(sessionCookieMaxAgeSeconds(null)).toBe(SESSION_CONTAINER_MAX_AGE_SECONDS);
+    expect(SESSION_CONTAINER_MAX_AGE_SECONDS).toBe(400 * 24 * 60 * 60);
   });
 });
 
 describe("getProtectedRedirect (FR-006, US5)", () => {
   it("redirects unauthenticated users to landing with returnTo", () => {
-    expect(getProtectedRedirect({ isAuthenticated: false, userId: null }, "/app")).toBe(
-      "/?returnTo=%2Fapp",
-    );
+    expect(
+      getProtectedRedirect({ isAuthenticated: false, userId: null, sessionExpired: false }, "/app"),
+    ).toBe("/?returnTo=%2Fapp");
   });
 
   it("allows authenticated users through", () => {
-    expect(getProtectedRedirect({ isAuthenticated: true, userId: "u1" }, "/app")).toBeNull();
+    expect(
+      getProtectedRedirect({ isAuthenticated: true, userId: "u1", sessionExpired: false }, "/app"),
+    ).toBeNull();
   });
 });
 

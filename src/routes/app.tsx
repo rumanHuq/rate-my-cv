@@ -7,7 +7,12 @@ export const Route = createFileRoute("/app")({
   beforeLoad: async () => {
     const state = await fetchAuthState();
     if (!state.isAuthenticated) {
-      throw redirect({ to: "/", search: { returnTo: "/app" } });
+      throw redirect({
+        to: "/",
+        search: state.sessionExpired
+          ? { returnTo: "/app", auth_error: "session_expired" }
+          : { returnTo: "/app" },
+      });
     }
     return { authState: state };
   },

@@ -7,8 +7,16 @@ import {
   analyzeRequestParamsSchema,
   errorBody,
 } from "#shared/contracts/cv-analysis/analysis.schema.ts";
+import { getServerConfig } from "#server/config/server-config.ts";
 import { assertSameOrigin } from "#server/middleware/csrf.ts";
 import { getAuthContext, type AuthContext } from "#server/middleware/request-auth.ts";
+import {
+  SESSION_COOKIE,
+  clearCookie,
+  validateSessionCredential,
+  type CredentialVerdict,
+} from "#server/services/auth/auth-session-service.ts";
+import { isSecureRequest } from "#server/utils/is-secure-request.ts";
 import {
   AnalysisServiceError,
   streamAnalysis,
@@ -31,6 +39,7 @@ export interface AnalyzeDeps {
   getAuthContext?: (request: Request) => AuthContext | Promise<AuthContext>;
   assertSameOrigin?: (request: Request) => void;
   streamAnalysis?: (input: StreamAnalysisInput) => Promise<AsyncIterable<unknown>>;
+  validateCredential?: (input: { origin: string; apiKey: string }) => Promise<CredentialVerdict>;
   logger?: Partial<AnalyzeLogger>;
 }
 
@@ -65,6 +74,23 @@ export async function handleAnalyze(request: Request, deps: AnalyzeDeps = {}): P
   const forwarded = analyzeRequestParamsSchema.safeParse(params.forwardedProps);
   if (!forwarded.success) {
     return Response.json(errorBody("invalid_request"), { status: 400 });
+  }
+
+  // Pre-call credential check (003 FR-010, research §8 layer 1): auth
+  // rejection here forces logout before any streaming starts, so the cookie
+  // can still be cleared server-side. Unavailable proceeds; the stream
+  // classifier (layer 2) covers the residual race.
+  const verdict = await (deps.validateCredential ?? validateSessionCredential)({
+    origin: new URL(request.url).origin,
+    apiKey: authContext.apiKey,
+  });
+  if (verdict === "auth_error") {
+    logger.error({ event: "analyze_credential_check", code: "session_expired", status: 401 });
+    const secure = isSecureRequest(request, getServerConfig().isProduction);
+    return Response.json(errorBody("session_expired"), {
+      status: 401,
+      headers: { "Set-Cookie": clearCookie(SESSION_COOKIE, secure) },
+    });
   }
 
   try {

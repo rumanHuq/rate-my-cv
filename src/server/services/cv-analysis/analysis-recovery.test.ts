@@ -23,6 +23,13 @@ describe("classifyAnalysisError", () => {
     expect(classifyAnalysisError({ message: "output limit reached" })).toBe("truncated");
     expect(classifyAnalysisError({ message: "something else broke" })).toBe("upstream_error");
   });
+
+  it("classifies auth rejections as session_expired (003 FR-010 layer 2)", () => {
+    expect(classifyAnalysisError({ code: "401", message: "Unauthorized" })).toBe("session_expired");
+    expect(classifyAnalysisError({ message: "Invalid API key" })).toBe("session_expired");
+    // Non-auth kinds keep precedence over incidental auth substrings.
+    expect(classifyAnalysisError({ code: "429", message: "rate limit" })).toBe("rate_limited");
+  });
 });
 
 const catalogEntry: RawModelCatalogEntry = {
@@ -84,6 +91,14 @@ describe("streamAnalysis error annotation", () => {
       { type: "RUN_ERROR", message: "max tokens exceeded" },
     ]);
     expect(trunc[0]?.message).toBe(ERROR_MESSAGES.truncated);
+  });
+
+  it("annotates auth-rejected RUN_ERROR chunks as session_expired (003)", async () => {
+    const out = await collectThroughService([
+      { type: "RUN_ERROR", code: "401", message: "Unauthorized" },
+    ]);
+    expect(out[0]?.code).toBe("session_expired");
+    expect(out[0]?.message).toBe(ERROR_MESSAGES.session_expired);
   });
 
   it("passes non-error chunks through unchanged", async () => {
