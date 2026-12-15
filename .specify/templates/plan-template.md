@@ -42,6 +42,11 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 [Gates determined based on constitution file]
 
+- Trunk-Based Development (XIII): branch is short-lived, branched from
+  `main`, PR merged same day; work sliced into increments mergeable in
+  a day or two. Unfinished/risky work is behind a feature flag (named
+  here, default off) with a flag-removal task in `tasks.md`.
+
 ## Project Structure
 
 ### Documentation (this feature)

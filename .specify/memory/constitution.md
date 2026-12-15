@@ -1,20 +1,23 @@
-<!-- Sync Impact Report: Version change: 2.1.0 → 2.1.1 (PATCH: VII naming clarified)
-- Modified principles: VII. Project Structure & Code Organization, Article VII
-  (Naming and Files) — client code camelCase except Components/Containers
-  filenames (PascalCase.tsx, dir = file); server API modules kebab-case.ts;
-  shared stays kebab-case.ts. Corrects 2.1.0 containers row (was camelCase).
-- Added sections: None
+<!-- Sync Impact Report: Version change: 2.1.1 → 2.2.0 (MINOR: new principle XIII)
+- Modified principles: None renamed or redefined
+- Added sections: XIII. Trunk-Based Development (branching, scope slicing,
+  commits/merges, quality gates, feature flags, releases from main tags)
 - Removed sections: None
-- Prior changes (retained): 2.1.0 zone naming split; 2.0.0 VII redefined as
-  zone architecture (Articles I–VIII); server-state decision resolved
-  (Query/loaders own server data; client/store holds client-originated state)
+- Prior changes (retained): 2.1.1 VII naming clarification; 2.1.0 zone naming
+  split; 2.0.0 VII redefined as zone architecture (Articles I–VIII);
+  server-state decision resolved (Query/loaders own server data;
+  client/store holds client-originated state)
 - Templates requiring updates:
-  ✅ .specify/templates/plan-template.md - checked, generic Constitution Check, aligned
-  ✅ .specify/templates/spec-template.md - checked, no conflicting constraints
-  ✅ .specify/templates/tasks-template.md - checked, generic phases, aligned
-  ✅ .specify/templates/constitution-template.md - generic template, no change needed
-  ✅ README.md - no naming references; verified
-- Follow-up TODOs (code migration chore per Article VIII.1, not this change):
+  ✅ .specify/templates/plan-template.md - Constitution Check prompt added
+    (XIII: short-lived branch; named flag default-off + removal task)
+  ✅ .specify/templates/spec-template.md - checked; stories already MUST be
+    independently testable/deployable, aligned with XIII scope slicing
+  ✅ .specify/templates/tasks-template.md - Polish phase flag-removal task
+    type added; commit-after-task note already present, aligned
+  ✅ .specify/templates/constitution-template.md - generic template, no change
+  ✅ README.md - no branching/trunk references; verified, no change
+  ✅ .specify/templates/commands/ - directory does not exist; none to update
+- Follow-up TODOs (code migration chores per Article VIII.1, not this change):
   ⚠ Move src/{components,containers,services,schemas,serverFunctions} into
     src/client|server|shared zones; rename per Article VII zone conventions
     (client camelCase / Components+Containers PascalCase; server + shared kebab-case)
@@ -22,8 +25,9 @@
   ⚠ Encode Article I in dependency-cruiser (or equivalent) + CI; oxlint has no
     boundaries plugin
   ⚠ Create AGENTS.md/CLAUDE.md agent context file when Article VIII next amended
-
--- >
+  ⚠ Pick feature-flag mechanism when first flagged feature lands (XIII);
+    no speculative flag infrastructure before then (Principle IX)
+-->
 
 # Rate My CV Constitution
 <!-- Spec Constitution for the "Rate My CV" web application -->
@@ -326,8 +330,76 @@ UI MUST be built from Mantine components wherever an equivalent exists. Custom c
 
 Node.js 26 is the required runtime. No other Node version may be referenced in any document, config, or CI. npm (the version bundled with Node 26) is the only package manager; pnpm, yarn and bun MUST NOT be used or mentioned in any commands, docs, scripts, or CI. All install and run commands in docs use npm (`npm ci`, `npm install`, `npm run <script>`). The project must declare `"engines": {"node": ">=26"}` in `package.json` and commit `package-lock.json` to version control.
 
+### XIII. Trunk-Based Development
+
+`main` is the trunk and the single source of truth. It MUST always be in a
+releasable state.
+
+**Branching**
+
+- Feature branches created by `/speckit.specify` (e.g. `001-user-dashboard`)
+  MUST be short-lived: hours or a day or two, never weeks.
+- Branch from `main`; SHOULD merge back to `main` at least once per day
+  where possible; rebase on `main` frequently to avoid drift.
+- Long-lived branches MUST NOT exist: no `develop`, no release branches,
+  no per-feature integration branches.
+- Branches MUST be deleted immediately after merging.
+
+**Scope of Work**
+
+- Specs, plans, and tasks MUST be sliced into small, independently
+  mergeable increments. A feature that cannot ship in a day or two MUST be
+  split into multiple specs.
+- Each task in `tasks.md` MUST leave `main` in a working state when merged.
+- Incomplete user-facing work MUST be hidden behind a feature flag, not
+  held on a branch.
+
+**Commits and Merges**
+
+- Commit small and often, at least after each completed task.
+- Squash or fast-forward merges SHOULD be preferred to keep trunk history
+  linear.
+- Direct commits to `main` MUST NOT happen except for trivial fixes
+  (typos, docs). All other changes MUST go through a short-lived branch
+  and a pull request.
+- Pull requests MUST be small, reviewed quickly, and merged the same day.
+
+**Quality Gates**
+
+- CI MUST pass on every PR before merge. A broken `main` is the team's
+  top priority to fix.
+- New code MUST include tests that run in CI. Failing or skipped tests
+  MUST NOT be merged.
+- Spec artifacts (`spec.md`, `plan.md`, `tasks.md`) MUST be merged to
+  `main` together with the code they describe.
+
+**Feature Flags**
+
+- Unfinished or risky features MUST be merged behind flags that default
+  to off.
+- Each flag MUST be named in the plan, and the plan MUST include a task to
+  remove the flag once the feature is fully released.
+
+**Releases**
+
+- Releases MUST be cut from `main` by tagging a commit. No release
+  branches.
+- Fixes MUST be made on `main` and deployed forward (roll-forward over
+  rollback where possible).
+
+**Rationale:** Small, frequent integration reduces merge conflicts, keeps
+feedback fast, and keeps the codebase continuously deployable.
+
 ## Governance
 
-Amendments require a documented rationale and a semantic version bump. The constitution is the source of truth for all principles listed above. Every plan must pass a constitution check before implementation. Complexity and scope changes must be justified against the principles.
+Amendments require a documented rationale and a semantic version bump:
+MAJOR for backward-incompatible governance/principle removals or
+redefinitions, MINOR for new principles/sections or materially expanded
+guidance, PATCH for clarifications and non-semantic refinements. The
+constitution is the source of truth for all principles listed above.
+Every plan must pass a constitution check (including Principle XIII)
+before implementation, and spec artifacts are merged with the code they
+describe. Complexity and scope changes must be justified against the
+principles.
 
-**Version**: 2.1.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 2.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16
