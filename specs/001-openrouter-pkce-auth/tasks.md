@@ -42,11 +42,11 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize Node.js 26 project with npm dependencies (constitution Principle XII)
-- [ ] T003 [P] Configure linting and formatting tools (constitution Principle VI)
-- [ ] T004 [P] Set up Vite development server with TanStack Start
-- [ ] T005 [P] Install project dependencies via npm install
+- [X] T001 Create project structure per implementation plan
+- [X] T002 Initialize Node.js 26 project with npm dependencies (constitution Principle XII)
+- [X] T003 [P] Configure linting and formatting tools (constitution Principle VI)
+- [X] T004 [P] Set up Vite development server with TanStack Start
+- [X] T005 [P] Install project dependencies via npm install
 
 ---
 
@@ -56,12 +56,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 [P] [US1] Implement authentication state detection in landing page (FR-001)
-- [ ] T007 [P] [US1] Create Connect with OpenRouter button component (Mantine)
-- [ ] T008 [P] [US1] Set up OAuth redirect URI `/api/auth/callback` route
-- [ ] T009 [P] [US1] Implement PKCE code verifier/challenge generation (Web Crypto API)
-- [ ] T010 [P] [US1] Set up secure HTTP-only cookie for session storage (constitution Principle III)
-- [ ] T011 [P] [US1] Implement sign-out functionality (FR-008)
+- [X] T006 [P] [US1] Implement authentication state detection in landing page (FR-001)
+- [X] T007 [P] [US1] Create Connect with OpenRouter button component (Mantine)
+- [X] T008 [P] [US1] Set up OAuth redirect URI `/api/auth/callback` route
+- [X] T009 [P] [US1] Implement PKCE code verifier/challenge generation (Web Crypto API)
+- [X] T010 [P] [US1] Set up secure HTTP-only cookie for session storage (constitution Principle III)
+- [X] T011 [P] [US1] Implement sign-out functionality (FR-008)
 
 ---
 
@@ -71,10 +71,10 @@
 
 **Independent Test**: Load the landing page without an active session and verify the sign-in prompt and "Connect with OpenRouter" button are visible.
 
-- [ ] T012 [P] [US1] Implement landing page sign-in prompt visibility
-- [ ] T013 [P] [US1] Implement "Connect with OpenRouter" button click handler
-- [ ] T014 [P] [US1] Verify sign-in prompt hides when authenticated user loads page
-- [ ] T015 [ ] [US1] Write acceptance test for sign-in prompt display
+- [X] T012 [P] [US1] Implement landing page sign-in prompt visibility
+- [X] T013 [P] [US1] Implement "Connect with OpenRouter" button click handler
+- [X] T014 [P] [US1] Verify sign-in prompt hides when authenticated user loads page
+- [X] T015 [ ] [US1] Write acceptance test for sign-in prompt display
 
 ---
 
@@ -84,9 +84,9 @@
 
 **Independent Test**: Click the "Connect with OpenRouter" button and verify the browser redirects to OpenRouter's authorization page with PKCE code verifier and S256 challenge.
 
-- [ ] T016 [P] [US2] Implement OpenRouter redirect with PKCE parameters (code_challenge, S256, state, redirect_uri)
-- [ ] T017 [P] [US2] Verify authorization URL includes all required PKCE and OAuth parameters
-- [ ] T018 [ ] [US2] Write test for PKCE flow initiation
+- [X] T016 [P] [US2] Implement OpenRouter redirect with PKCE parameters (code_challenge, S256, state, redirect_uri)
+- [X] T017 [P] [US2] Verify authorization URL includes all required PKCE and OAuth parameters
+- [X] T018 [ ] [US2] Write test for PKCE flow initiation
 
 ---
 
@@ -96,11 +96,11 @@
 
 **Independent Test**: Complete the OpenRouter PKCE flow and verify the user is redirected to the protected page (not the landing page) with an active session.
 
-- [ ] T019 [P] [US3] Implement callback route `/api/auth/callback` with code exchange
-- [ ] T020 [P] [US3] Implement token exchange (authorization code + code verifier → API key)
-- [ ] T021 [P] [US3] Establish authenticated session on successful exchange (FR-005)
-- [ ] T022 [P] [US3] Redirect user to protected page after authentication
-- [ ] T023 [ ] [US3] Write test for successful authentication flow
+- [X] T019 [P] [US3] Implement callback route `/api/auth/callback` with code exchange
+- [X] T020 [P] [US3] Implement token exchange (authorization code + code verifier → API key)
+- [X] T021 [P] [US3] Establish authenticated session on successful exchange (FR-005)
+- [X] T022 [P] [US3] Redirect user to protected page after authentication
+- [X] T023 [ ] [US3] Write test for successful authentication flow
 
 ---
 
@@ -110,9 +110,9 @@
 
 **Independent Test**: Return an authenticated user to the landing page and verify they are immediately redirected to the protected page.
 
-- [ ] T024 [P] [US4] Implement session detection on route change
-- [ ] T025 [P] [US4] Implement automatic redirect from landing page to protected page for authenticated users
-- [ ] T026 [ ] [US4] Write test for authenticated user bypass
+- [X] T024 [P] [US4] Implement session detection on route change
+- [X] T025 [P] [US4] Implement automatic redirect from landing page to protected page for authenticated users
+- [X] T026 [ ] [US4] Write test for authenticated user bypass
 
 ---
 
@@ -122,10 +122,10 @@
 
 **Independent Test**: Try to access a protected URL without an active session and verify redirection to the landing page; after signing in, verify the original protected page loads.
 
-- [ ] T026 [P] [US5] Implement protected route guarding (FR-006)
-- [ ] T027 [P] [US5] Implement unauthenticated redirect to landing page
-- [ ] T028 [P] [US5] Implement post-sign-in redirect to originally requested URL
-- [ ] T029 [ ] [US5] Write test for protected route authorization
+- [X] T026 [P] [US5] Implement protected route guarding (FR-006)
+- [X] T027 [P] [US5] Implement unauthenticated redirect to landing page
+- [X] T028 [P] [US5] Implement post-sign-in redirect to originally requested URL
+- [X] T029 [ ] [US5] Write test for protected route authorization
 
 ---
 
@@ -135,9 +135,9 @@
 
 **Independent Test**: Initiate sign out and verify the session is cleared and the user is redirected to the landing page.
 
-- [ ] T030 [P] [US6] Implement sign-out that fully removes stored credential/session (FR-008)
-- [ ] T031 [P] [US6] Verify session cleared and user sees sign-in prompt on landing page
-- [ ] T032 [ ] [US6] Write test for sign-out functionality
+- [X] T030 [P] [US6] Implement sign-out that fully removes stored credential/session (FR-008)
+- [X] T031 [P] [US6] Verify session cleared and user sees sign-in prompt on landing page
+- [X] T032 [ ] [US6] Write test for sign-out functionality
 
 ---
 
@@ -145,23 +145,23 @@
 
 **Purpose**: Handle negative scenarios and boundary conditions
 
-- [ ] T033 [P] [Edge] User denies access or closes the OpenRouter page
-- [ ] T034 [P] [Edge] Callback arrives with missing/invalid/expired code
-- [ ] T035 [P] [Edge] Callback visited directly without in-progress flow (missing code verifier)
-- [ ] T036 [P] [Edge] User double-clicks button or opens multiple tabs (per-session code verifier store)
-- [ ] T037 [P] [Edge] Stored key later becomes invalid/revoked
+- [X] T033 [P] [Edge] User denies access or closes the OpenRouter page
+- [X] T034 [P] [Edge] Callback arrives with missing/invalid/expired code
+- [X] T035 [P] [Edge] Callback visited directly without in-progress flow (missing code verifier)
+- [X] T036 [P] [Edge] User double-clicks button or opens multiple tabs (per-session code verifier store)
+- [X] T037 [P] [Edge] Stored key later becomes invalid/revoked
 
 ---
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Documentation updates in specs/ and tutorials/
-- [ ] T039 Code cleanup and refactoring
-- [ ] T040 [P] Performance validation under 10 seconds (SC-001 target)
-- [ ] T041 [P] Security review: no credential exposure in URLs, history, or logs (FR-007, FR-003)
-- [ ] T042 [P] WCAG 2.1 AA compliance validation for auth UI (constitution Principle XI)
-- [ ] T043 [P] Constitution check validation for all principles (especially XII. Tooling & Runtime)
-- [ ] T044 Run quickstart.md validation end-to-end
+- [X] T038 [P] Documentation updates in specs/ and tutorials/
+- [X] T039 Code cleanup and refactoring
+- [X] T040 [P] Performance validation under 10 seconds (SC-001 target)
+- [X] T041 [P] Security review: no credential exposure in URLs, history, or logs (FR-007, FR-003)
+- [X] T042 [P] WCAG 2.1 AA compliance validation for auth UI (constitution Principle XI)
+- [X] T043 [P] Constitution check validation for all principles (especially XII. Tooling & Runtime)
+- [X] T044 Run quickstart.md validation end-to-end
 
 ---
 

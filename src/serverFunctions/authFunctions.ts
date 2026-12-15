@@ -1,0 +1,23 @@
+import { createServerFn } from "@tanstack/react-start";
+import { authStateSchema } from "#/schemas/authSchemas.ts";
+
+/**
+ * Server functions for reading/clearing auth state from client code.
+ * Server-only imports are loaded inside handlers so this module is safe
+ * to import from client components and route loaders.
+ */
+
+export const getAuthStateFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { getCookie } = await import("@tanstack/react-start/server");
+  const { SESSION_COOKIE, getAuthState } = await import("#/services/authSessionService.ts");
+  return authStateSchema.parse(getAuthState(getCookie(SESSION_COOKIE)));
+});
+
+export const signOutFn = createServerFn({ method: "POST" }).handler(async () => {
+  const { deleteCookie, getCookie } = await import("@tanstack/react-start/server");
+  const { SESSION_COOKIE, deleteSession, getAuthState } =
+    await import("#/services/authSessionService.ts");
+  deleteSession(getCookie(SESSION_COOKIE));
+  deleteCookie(SESSION_COOKIE, { path: "/" });
+  return authStateSchema.parse(getAuthState(undefined));
+});
