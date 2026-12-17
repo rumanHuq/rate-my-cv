@@ -29,7 +29,19 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: true,
       userId: "user-9",
       sessionExpired: false,
+      partitionId: "user:user-9",
     });
+  });
+
+  it("derives a stable key partition when userId is null (004)", async () => {
+    const { record, token } = await createSession({
+      apiKey: "sk-or-null-user",
+      userId: null,
+      expiresAt: null,
+    });
+    const state = await getAuthState(token);
+    expect(state.partitionId).toBe(`key:${record.apiKeyHash.slice(0, 16)}`);
+    expect((await getAuthState(token)).partitionId).toBe(state.partitionId);
   });
 
   it("survives module reload (dev-server restart simulation)", async () => {
@@ -46,6 +58,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: true,
       userId: "user-9",
       sessionExpired: false,
+      partitionId: "user:user-9",
     });
   });
 
@@ -54,6 +67,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: false,
       userId: null,
       sessionExpired: false,
+      partitionId: null,
     });
   });
 
@@ -68,6 +82,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: false,
       userId: null,
       sessionExpired: false,
+      partitionId: null,
     });
     expect(await getSession("nope")).toBeUndefined();
 
@@ -79,6 +94,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: false,
       userId: null,
       sessionExpired: false,
+      partitionId: null,
     });
 
     const expired = await sealSession({
@@ -91,6 +107,7 @@ describe("sealed session lifecycle (FR-001, FR-008)", () => {
       isAuthenticated: false,
       userId: null,
       sessionExpired: true,
+      partitionId: null,
     });
   });
 
@@ -139,13 +156,19 @@ describe("sessionCookieMaxAgeSeconds (003)", () => {
 describe("getProtectedRedirect (FR-006, US5)", () => {
   it("redirects unauthenticated users to landing with returnTo", () => {
     expect(
-      getProtectedRedirect({ isAuthenticated: false, userId: null, sessionExpired: false }, "/app"),
+      getProtectedRedirect(
+        { isAuthenticated: false, userId: null, sessionExpired: false, partitionId: null },
+        "/app",
+      ),
     ).toBe("/?returnTo=%2Fapp");
   });
 
   it("allows authenticated users through", () => {
     expect(
-      getProtectedRedirect({ isAuthenticated: true, userId: "u1", sessionExpired: false }, "/app"),
+      getProtectedRedirect(
+        { isAuthenticated: true, userId: "u1", sessionExpired: false, partitionId: "user:u1" },
+        "/app",
+      ),
     ).toBeNull();
   });
 });

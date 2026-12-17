@@ -1,0 +1,146 @@
+/*
+ * Rendered-document styles (004). This stylesheet styles USER DOCUMENT
+ * content (Markdown output inside .rmc-cv-doc), not application chrome —
+ * Mantine style props cannot target arbitrary rendered HTML, which is
+ * why a plain stylesheet exists here (plan Constitution XI note).
+ * Custom user CSS is compiled and layered on top, scoped to .rmc-cv-doc.
+ */
+.rmc-cv-doc {
+  color: #1a1b1e;
+  overflow-wrap: break-word;
+}
+.rmc-cv-doc h1,
+.rmc-cv-doc h2,
+.rmc-cv-doc h3,
+.rmc-cv-doc h4,
+.rmc-cv-doc h5,
+.rmc-cv-doc h6 {
+  color: var(--rmc-cv-theme, #2563eb);
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+}
+.rmc-cv-doc h1 {
+  font-size: 1.9em;
+}
+.rmc-cv-doc h2 {
+  font-size: 1.45em;
+}
+.rmc-cv-doc h3 {
+  font-size: 1.2em;
+}
+.rmc-cv-doc p {
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+}
+.rmc-cv-doc ul,
+.rmc-cv-doc ol {
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+  padding-left: 1.6em;
+}
+.rmc-cv-doc li {
+  margin: 0;
+}
+.rmc-cv-doc a {
+  color: var(--rmc-cv-theme, #2563eb);
+}
+.rmc-cv-doc hr {
+  border: none;
+  border-top: 1px solid var(--rmc-cv-theme, #2563eb);
+  margin: 1em 0;
+}
+.rmc-cv-doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: #f1f3f5;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+}
+.rmc-cv-doc pre {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 0.6em 0.8em;
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+  overflow: hidden;
+}
+.rmc-cv-doc pre code {
+  background: transparent;
+  padding: 0;
+}
+.rmc-cv-doc blockquote {
+  border-left: 3px solid var(--rmc-cv-theme, #2563eb);
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+  padding-left: 1em;
+  color: #495057;
+}
+.rmc-cv-doc table {
+  border-collapse: collapse;
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+}
+.rmc-cv-doc th,
+.rmc-cv-doc td {
+  border: 1px solid #ced4da;
+  padding: 0.3em 0.6em;
+}
+.rmc-cv-doc .iconify {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+.rmc-cv-doc .iconify svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.rmc-cv-doc .cv-ref-label {
+  color: var(--rmc-cv-theme, #2563eb);
+  font-weight: 700;
+  margin-right: 0.4em;
+}
+.rmc-cv-doc dl {
+  margin: 0 0 var(--rmc-cv-para-spacing, 6px);
+}
+.rmc-cv-doc dt {
+  font-weight: 700;
+}
+.rmc-cv-doc dd {
+  margin: 0 0 0.4em 1.2em;
+}
+
+/* Screen sheets */
+.rmc-cv-screen-root .cv-page {
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.22);
+  margin: 0 auto 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.rmc-cv-measurer {
+  position: absolute;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Print root is screen-hidden; US3 print stylesheet flips visibility. */
+.rmc-cv-print-root {
+  display: none;
+}
+@media print {
+  .rmc-cv-screen-root {
+    display: none !important;
+  }
+  .rmc-cv-print-root {
+    display: block;
+  }
+  .rmc-cv-print-root .cv-page {
+    box-sizing: border-box;
+    overflow: hidden;
+    margin: 0;
+    break-after: page;
+  }
+  .rmc-cv-print-root .cv-page:last-child {
+    break-after: auto;
+  }
+}

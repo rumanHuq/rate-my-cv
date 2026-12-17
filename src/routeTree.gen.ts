@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as CvEditorRouteImport } from './routes/cv-editor'
 import { Route as ApiAnalyzeRouteImport } from './routes/api/analyze'
 import { Route as ApiModelsRouteImport } from './routes/api/models'
 import { Route as ApiAuthCallbackRouteImport } from './routes/api/auth/callback'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CvEditorRoute = CvEditorRouteImport.update({
+  id: '/cv-editor',
+  path: '/cv-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAnalyzeRoute = ApiAnalyzeRouteImport.update({
@@ -56,6 +62,7 @@ const ApiCvParseRoute = ApiCvParseRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/cv-editor': typeof CvEditorRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/models': typeof ApiModelsRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/cv-editor': typeof CvEditorRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/models': typeof ApiModelsRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/cv-editor': typeof CvEditorRoute
   '/api/analyze': typeof ApiAnalyzeRoute
   '/api/models': typeof ApiModelsRoute
   '/api/auth/callback': typeof ApiAuthCallbackRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/cv-editor'
     | '/api/analyze'
     | '/api/models'
     | '/api/auth/callback'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/app'
+    | '/cv-editor'
     | '/api/analyze'
     | '/api/models'
     | '/api/auth/callback'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/cv-editor'
     | '/api/analyze'
     | '/api/models'
     | '/api/auth/callback'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRoute
+  CvEditorRoute: typeof CvEditorRoute
   ApiAnalyzeRoute: typeof ApiAnalyzeRoute
   ApiModelsRoute: typeof ApiModelsRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cv-editor': {
+      id: '/cv-editor'
+      path: '/cv-editor'
+      fullPath: '/cv-editor'
+      preLoaderRoute: typeof CvEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/analyze': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRoute,
+  CvEditorRoute: CvEditorRoute,
   ApiAnalyzeRoute: ApiAnalyzeRoute,
   ApiModelsRoute: ApiModelsRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,

@@ -220,6 +220,14 @@ export async function getAuthState(
     isAuthenticated: valid !== undefined,
     userId: valid?.userId ?? null,
     sessionExpired: expired,
+    // 004: stable client-storage partition. userId when issued; else a
+    // truncated hash of the existing apiKeyHash (same account+key across
+    // sign-ins), so null-userId accounts never share a partition.
+    partitionId: !valid
+      ? null
+      : valid.userId
+        ? `user:${valid.userId}`
+        : `key:${valid.apiKeyHash.slice(0, 16)}`,
   });
 }
 

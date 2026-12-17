@@ -91,6 +91,7 @@ describe("handleCallback (FR-003..FR-005, US3)", () => {
       isAuthenticated: true,
       userId: "user-1",
       sessionExpired: false,
+      partitionId: "user:user-1",
     });
     expect((await getSession(token))?.apiKey).toBe("sk-or-secret-key");
 

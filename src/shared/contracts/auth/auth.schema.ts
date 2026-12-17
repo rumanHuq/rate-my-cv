@@ -30,6 +30,12 @@ export const authStateSchema = z.object({
   isAuthenticated: z.boolean(),
   userId: z.string().nullable(),
   sessionExpired: z.boolean(),
+  /**
+   * Stable per-account namespace for client-only storage (004):
+   * `user:<userId>`, or `key:<apiKeyHash prefix>` when the provider
+   * returned no userId. Null when unauthenticated. Never a credential.
+   */
+  partitionId: z.string().nullable(),
 });
 export type AuthState = z.infer<typeof authStateSchema>;
 
